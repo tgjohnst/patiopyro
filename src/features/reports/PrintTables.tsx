@@ -8,8 +8,11 @@ import { costSheets } from './exports';
 import { tablesPageCss } from './overviewPage';
 import { DocHeader } from './PrintViews';
 
-/** Long text that would squeeze the other columns: printed on its own line under the row. */
-const UNDER_ROW = new Set(['Effect notes', 'Contents', 'Notes', 'Link']);
+/**
+ * Printed on a labelled line under the row, to leave the other columns room: long text, and
+ * columns that are blank for most items. Without this the cakes table is wider than the page.
+ */
+const UNDER_ROW = new Set(['Compound', 'Assortment', 'Per assortment', 'Effect notes', 'Contents', 'Notes', 'Link']);
 
 function cellText(sheet: Sheet, v: Cell | undefined, col: number) {
   if (typeof v !== 'number') return v ?? '';

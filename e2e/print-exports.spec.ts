@@ -14,6 +14,8 @@ test('inventory and cost PDFs print the same tables as the spreadsheets', async 
   const printed = (n: number) =>
     page.waitForFunction((n) => (window as unknown as { __printed: number }).__printed === n, n);
   await page.goto('/');
+  // Fonts differ between machines: leave room for one much wider than this one's.
+  await page.addStyleTag({ content: '.print-root { letter-spacing: 0.1em }' });
   await page.getByRole('button', { name: 'File ▾' }).click();
   await page.getByRole('button', { name: 'Load demo show' }).click();
 
@@ -27,6 +29,8 @@ test('inventory and cost PDFs print the same tables as the spreadsheets', async 
   await expect(inventory.getByRole('row', { name: /^Night Owl/ })).toContainText('$45.00');
   // Notes go on a line of their own under the item.
   await expect(inventory).toContainText('Notes: Two per cake board corner');
+  // So do columns that are blank for most cakes.
+  await expect(inventory).toContainText('Compound: 3 sub cakes');
   // Nothing runs off the side of a landscape Letter page (11in less the margins).
   await page.setViewportSize({ width: 965, height: 700 });
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
