@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 import type { SoundMode } from '../lib/sound';
 
 export type Tab = 'inventory' | 'site' | 'positions' | 'firing' | 'timeline' | 'checklist' | 'reports';
-export type PrintView = 'worksheet' | 'plan' | 'overview' | 'sweep' | null;
+export type PrintView = 'worksheet' | 'plan' | 'overview' | 'sweep' | 'inventory' | 'cost' | null;
 export type TimelineGraph = 'shots' | 'cost';
 
 /** What goes in the show overview PDF. The at-a-glance page is always included. */

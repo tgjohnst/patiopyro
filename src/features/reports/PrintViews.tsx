@@ -11,6 +11,7 @@ import { useUi } from '../../store/uiStore';
 import { TagChip } from '../checklist/TagChip';
 import { Overview } from './Overview';
 import { overviewPageCss } from './overviewPage';
+import { PrintTables } from './PrintTables';
 import { SweepList } from './SweepList';
 
 /** Hidden on screen; becomes the whole page when printing. */
@@ -36,6 +37,7 @@ export function PrintView() {
       {printView === 'worksheet' && <Worksheet />}
       {printView === 'plan' && <ShowPlan />}
       {printView === 'sweep' && <SweepList />}
+      {(printView === 'inventory' || printView === 'cost') && <PrintTables doc={printView} />}
       {printView === 'overview' && (
         <>
           {/* Only while printing the overview, so the other documents keep their portrait pages. */}

@@ -46,7 +46,7 @@ Each screen from the demo show, in the order you'd plan a show. Click one for th
   - Shells: effect, size, light-to-burst time, per-shell or bulk-case pricing.
   - Racks: rows × tubes, tube size and spacing.
   - Used vs. owned counts and notes for every item.
-  - Inventory export: `.xlsx` with a sheet per section (cakes, sub cakes, roman candles, rockets, shells, racks, assortments, supplies, fuse), or one `.csv` with every section.
+  - Inventory export: `.xlsx` with a sheet per section (cakes, sub cakes, roman candles, rockets, shells, racks, assortments, supplies, fuse), one `.csv` with every section, or a print-friendly PDF with the same tables (print / save as PDF).
   - Supplies: fuse tape, stakes, PPE and anything else the show needs, with quantity needed, quantity owned and cost. Supplies with a quantity needed go on the setup worksheet's shopping list and into the show cost. A new show starts with none; "Add common supplies" fills in a starter list.
 - **Fuse library:** green visco, fast visco, time fuse, black match and quickmatch, with editable burn rates and roll pricing (20 ft rolls by default). Pick the default type, set any run's type individually, or apply one type to a whole position.
 - **Site map:** a top-down, to-scale yard.
@@ -76,7 +76,7 @@ Each screen from the demo show, in the order you'd plan a show. Click one for th
   - Show cost, plus inventory value.
 - **Exports:**
   - **Setup worksheet** (print / save as PDF): shopping list with fuse, igniters and the supplies from the inventory (with how many to buy), module map, and for each position a layout diagram drawn from the position canvas (boards to scale, items, igniters and fuse), a board list with what sits on each, placement checklists, sub cake breakdowns, a loading and fuse diagram for each rack (fuse type, fire direction and where fuse joins the rack) step-by-step fuse chains, and the pre-show checklist.
-  - **Cost spreadsheet** (`.xlsx` with cost, inventory, fuse and cue sheets, or `.csv`), including each firework's duration (burst time for shells and rockets), cost per shot and per second, and supplies.
+  - **Cost spreadsheet** (`.xlsx` with cost, inventory, fuse and cue sheets, `.csv`, or a print-friendly PDF with the same tables as the `.xlsx`), including each firework's duration (burst time for shells and rockets), cost per shot and per second, and supplies.
   - **Show plan** (print / save as PDF): a large-type cue sheet with times, gaps and district switches.
   - **Show overview** (print / save as PDF, portrait or landscape): a summary to share with guests, a venue or neighbors. Run time, how the show builds, and optional sections for each scene, what's in the show, cost, and safety and site.
   - **Show mode:** a full-screen countdown to the next cue for running the show. Shows what is going off at each position right now (including the active sub cake), jumps to the next cue (N), and shows each cue's district with a callout when it's time to switch.

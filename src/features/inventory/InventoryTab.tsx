@@ -32,6 +32,7 @@ import {
   upsertSupply,
 } from '../../store/actions';
 import { getShow, useDerived, useShow } from '../../store/showStore';
+import { useUi } from '../../store/uiStore';
 import { formatMoney, formatTime } from '../../lib/format';
 import { AssortmentDialog, newAssortment } from './AssortmentDialog';
 import { ItemDialog, newCatalogItem } from './ItemDialog';
@@ -191,6 +192,7 @@ export function InventoryTab() {
   const assortments = useShow((s) => s.assortments);
   const ctx = { catalog, assortments };
   const { totals } = useDerived();
+  const setPrintView = useUi((u) => u.setPrintView);
   const [editing, setEditing] = useState<CatalogItem | null>(null);
   const [editingAssortment, setEditingAssortment] = useState<Assortment | null>(null);
   const used = (id: string) => totals.inventory.find((u) => u.catalogId === id)?.used ?? 0;
@@ -213,6 +215,9 @@ export function InventoryTab() {
           </Button>
           <Button size="sm" variant="ghost" onClick={() => exportInventoryCsv(getShow(), used)}>
             ⬇ .csv
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setPrintView('inventory')} title="Every section, laid out for paper">
+            🖨 Inventory PDF
           </Button>
         </div>
         <Button variant="primary" onClick={() => setEditingAssortment(newAssortment())}>
