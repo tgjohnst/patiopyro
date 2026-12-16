@@ -1,5 +1,6 @@
 import type * as XLSXTypes from 'xlsx';
 import { downloadBlob, safeFilename } from '../../lib/file';
+import type { Cell, Sheet } from '../../lib/sheet';
 import {
   PIECE_NOUNS,
   assortmentStats,
@@ -13,16 +14,6 @@ import {
 } from '../../model/catalog';
 import type { CatalogItem, Show } from '../../model/schema';
 
-type Cell = string | number;
-
-export interface InventorySheet {
-  name: string;
-  head: string[];
-  rows: Cell[][];
-  /** Column indexes holding money. */
-  money: number[];
-}
-
 const list = (xs: string[]) => xs.join(', ');
 const orBlank = (n: number | null) => n ?? '';
 
@@ -33,12 +24,12 @@ function packCols(item: TubeItem): Cell[] {
     : [`Per ${n.one}`, '', '', shellUnitCost(item)];
 }
 
-/** Every inventory section as a table: what the inventory export writes, one sheet each. */
-export function inventorySheets(show: Show, used: (catalogId: string) => number): InventorySheet[] {
+/** Every inventory section as a table: the spreadsheet's sheets, and the sections of the CSV and PDF. */
+export function inventorySheets(show: Show, used: (catalogId: string) => number): Sheet[] {
   const of = <K extends CatalogItem['kind']>(kind: K) =>
     show.catalog.filter((c): c is Extract<CatalogItem, { kind: K }> => c.kind === kind);
   const cakes = of('cake');
-  const sheets: InventorySheet[] = [
+  const sheets: Sheet[] = [
     {
       name: 'Cakes',
       head: [

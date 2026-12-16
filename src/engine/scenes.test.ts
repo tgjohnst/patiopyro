@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cueRows } from '../features/reports/exports';
+import { cueSheet } from '../features/reports/exports';
 import { createEmptyShow } from '../model/defaults';
 import { createDemoShow } from '../model/demo';
 import { parseShow, type Scene, type Show } from '../model/schema';
@@ -157,9 +157,9 @@ describe('scenes in show files and exports', () => {
 
   it('adds a Scene column to the cue sheet', () => {
     const demo = createDemoShow();
-    const rows = cueRows(demo, computeTiming(demo));
-    const col = rows[0].indexOf('Scene');
-    const cueCol = rows[0].indexOf('Cue');
+    const { head, rows } = cueSheet(demo, computeTiming(demo));
+    const col = head.indexOf('Scene');
+    const cueCol = head.indexOf('Cue');
     expect(rows.find((r) => r[cueCol] === 'Cue 1 (1-1)')?.[col]).toBe('Opening');
     expect(rows.find((r) => r[cueCol] === 'Cue 5 (2-1)')?.[col]).toBe('Finale');
   });

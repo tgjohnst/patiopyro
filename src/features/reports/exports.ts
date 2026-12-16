@@ -4,6 +4,7 @@ import { sceneAt } from '../../engine/scenes';
 import type { TimingResult } from '../../engine/timing';
 import { downloadBlob, safeFilename } from '../../lib/file';
 import { formatTime } from '../../lib/format';
+import { sheetRows, type Cell, type Sheet } from '../../lib/sheet';
 import { KIND_LABEL, costPerSecond, costPerShot, effectDurationSec, isFuseable, isTubeLoadable, itemUnitCost } from '../../model/catalog';
 import type { Show } from '../../model/schema';
 import type { Derived } from '../../store/showStore';
@@ -20,21 +21,23 @@ function moneyCols(XLSX: typeof XLSXTypes, ws: XLSXTypes.WorkSheet, cols: number
   }
 }
 
-export function costRows(show: Show, d: Derived) {
-  const rows: (string | number)[][] = [
-    ['Category', 'Item', 'Detail', 'Qty', 'Unit', 'Duration (s)', 'Unit cost', 'Cost / shot', 'Cost / sec', 'Total'],
-  ];
-  for (const l of d.cost.lines) {
-    rows.push([l.category, l.name, l.detail, l.qty, l.unit, l.durationSec ?? '', l.unitCost, l.perShot ?? '', l.perSec ?? '', l.total]);
-  }
-  rows.push([]);
-  for (const s of d.cost.subtotals) rows.push(['Subtotal', s.category, '', '', '', '', '', '', '', s.total]);
-  rows.push(['TOTAL', show.meta.name, '', '', '', '', '', '', '', d.cost.total]);
-  return rows;
+function showCostSheet(show: Show, d: Derived): Sheet {
+  return {
+    name: 'Show cost',
+    head: ['Category', 'Item', 'Detail', 'Qty', 'Unit', 'Duration (s)', 'Unit cost', 'Cost / shot', 'Cost / sec', 'Total'],
+    money: [6, 7, 8, 9],
+    rows: d.cost.lines.map((l) => [
+      l.category, l.name, l.detail, l.qty, l.unit, l.durationSec ?? '', l.unitCost, l.perShot ?? '', l.perSec ?? '', l.total,
+    ]),
+    foot: [
+      ...d.cost.subtotals.map((s) => ['Subtotal', s.category, '', '', '', '', '', '', '', s.total]),
+      ['TOTAL', show.meta.name, '', '', '', '', '', '', '', d.cost.total],
+    ],
+  };
 }
 
-export function cueRows(show: Show, timing: TimingResult) {
-  const rows: (string | number)[][] = [['Time', 'Seconds', 'Cue', 'Scene', 'District', 'Module cues', 'Positions', 'Fires', 'Note']];
+export function cueSheet(show: Show, timing: TimingResult): Sheet {
+  const rows: Cell[][] = [];
   for (const c of buildCueList(show, timing)) {
     rows.push([
       c.time === null ? '—' : formatTime(c.time),
@@ -48,44 +51,22 @@ export function cueRows(show: Show, timing: TimingResult) {
       c.note,
     ]);
   }
-  return rows;
+  return {
+    name: 'Cues',
+    head: ['Time', 'Seconds', 'Cue', 'Scene', 'District', 'Module cues', 'Positions', 'Fires', 'Note'],
+    money: [],
+    rows,
+  };
 }
 
-export async function exportCostXlsx(show: Show, d: Derived) {
-  // Loaded on demand: SheetJS is large and only needed for this export.
-  const XLSX = await import('xlsx');
-  const wb = XLSX.utils.book_new();
-
-  const header = [
-    [`${show.meta.name}: show cost`],
-    [[show.meta.date, show.meta.location].filter(Boolean).join(' · ')],
-    [],
-  ];
-  const cost = XLSX.utils.aoa_to_sheet([...header, ...costRows(show, d)]);
-  cost['!cols'] = [
-    { wch: 14 },
-    { wch: 32 },
-    { wch: 48 },
-    { wch: 8 },
-    { wch: 16 },
-    { wch: 12 },
-    { wch: 12 },
-    { wch: 12 },
-    { wch: 12 },
-    { wch: 12 },
-  ];
-  moneyCols(XLSX, cost, [6, 7, 8, 9], header.length + 1);
-  XLSX.utils.book_append_sheet(wb, cost, 'Show cost');
-
-  const invRows: (string | number)[][] = [
-    ['Kind', 'Name', 'Owned', 'Used', 'Remaining', 'Unit cost', 'Shots', 'Duration (s)', 'Cost / shot', 'Cost / sec', 'Value owned', 'Value used', 'Link'],
-  ];
+function inventoryValueSheet(show: Show, d: Derived): Sheet {
+  const rows: Cell[][] = [];
   for (const item of show.catalog) {
     const use = d.totals.inventory.find((u) => u.catalogId === item.id)?.used ?? 0;
     const unit = itemUnitCost(item, show);
     const timed = item.kind === 'cake' || item.kind === 'candle';
     const duration = isFuseable(item) || isTubeLoadable(item) ? effectDurationSec(item) : '';
-    invRows.push([
+    rows.push([
       KIND_LABEL[item.kind],
       item.name,
       item.qtyOwned,
@@ -102,7 +83,7 @@ export async function exportCostXlsx(show: Show, d: Derived) {
     ]);
     if (item.kind === 'cake') {
       for (const sub of item.subCakes) {
-        invRows.push([
+        rows.push([
           'Sub cake',
           `  ↳ ${sub.name} (+${sub.offsetSec}s)`,
           '',
@@ -121,7 +102,7 @@ export async function exportCostXlsx(show: Show, d: Derived) {
     }
   }
   for (const sup of show.supplies) {
-    invRows.push([
+    rows.push([
       'Supply',
       sup.name,
       sup.qtyOwned,
@@ -137,43 +118,56 @@ export async function exportCostXlsx(show: Show, d: Derived) {
       sup.url,
     ]);
   }
-  invRows.push([], ['TOTAL', '', '', '', '', '', '', '', '', '', d.cost.inventoryValue, '']);
-  const inv = XLSX.utils.aoa_to_sheet(invRows);
-  inv['!cols'] = [
-    { wch: 12 },
-    { wch: 32 },
-    { wch: 8 },
-    { wch: 8 },
-    { wch: 10 },
-    { wch: 12 },
-    { wch: 8 },
-    { wch: 12 },
-    { wch: 12 },
-    { wch: 12 },
-    { wch: 12 },
-    { wch: 12 },
-    { wch: 40 },
-  ];
-  moneyCols(XLSX, inv, [5, 8, 9, 10, 11], 1);
-  XLSX.utils.book_append_sheet(wb, inv, 'Inventory');
+  return {
+    name: 'Inventory',
+    head: ['Kind', 'Name', 'Owned', 'Used', 'Remaining', 'Unit cost', 'Shots', 'Duration (s)', 'Cost / shot', 'Cost / sec', 'Value owned', 'Value used', 'Link'],
+    money: [5, 8, 9, 10, 11],
+    rows,
+    foot: [['TOTAL', '', '', '', '', '', '', '', '', '', d.cost.inventoryValue, '']],
+  };
+}
 
-  const fuseRows: (string | number)[][] = [
-    ['Fuse type', 'Runs', 'Drawn (ft)', 'Needed incl. allowance/waste (ft)', 'Roll (ft)', 'Rolls', 'Roll cost', 'Cost'],
-  ];
-  for (const f of d.totals.fuse) {
-    fuseRows.push([f.name, f.segments, +(f.rawIn / 12).toFixed(2), +(f.totalIn / 12).toFixed(2), f.rollLengthFt, f.rolls, f.rollCost, f.rolls * f.rollCost]);
-  }
+function fuseSheet(show: Show, d: Derived): Sheet {
   const ig = d.totals.igniters;
-  fuseRows.push([], [ig.kind === 'talon' ? 'Talon igniters' : 'E-matches', ig.count, `+${ig.spares} spare`, `= ${ig.total}`, '', '', show.settings.igniterUnitCost, ig.total * show.settings.igniterUnitCost]);
-  const fuse = XLSX.utils.aoa_to_sheet(fuseRows);
-  fuse['!cols'] = [{ wch: 24 }, { wch: 8 }, { wch: 12 }, { wch: 30 }, { wch: 10 }, { wch: 8 }, { wch: 12 }, { wch: 12 }];
-  moneyCols(XLSX, fuse, [6, 7], 1);
-  XLSX.utils.book_append_sheet(wb, fuse, 'Fuse & igniters');
+  const unit = show.settings.igniterUnitCost;
+  return {
+    name: 'Fuse & igniters',
+    head: ['Fuse type', 'Runs', 'Drawn (ft)', 'Needed incl. allowance/waste (ft)', 'Roll (ft)', 'Rolls', 'Roll cost', 'Cost'],
+    money: [6, 7],
+    rows: d.totals.fuse.map((f) => [
+      f.name, f.segments, +(f.rawIn / 12).toFixed(2), +(f.totalIn / 12).toFixed(2), f.rollLengthFt, f.rolls, f.rollCost, f.rolls * f.rollCost,
+    ]),
+    foot: [[ig.kind === 'talon' ? 'Talon igniters' : 'E-matches', ig.count, `+${ig.spares} spare`, `= ${ig.total}`, '', '', unit, ig.total * unit]],
+  };
+}
 
-  const cues = XLSX.utils.aoa_to_sheet(cueRows(show, d.timing));
-  cues['!cols'] = [{ wch: 8 }, { wch: 8 }, { wch: 18 }, { wch: 18 }, { wch: 12 }, { wch: 20 }, { wch: 18 }, { wch: 60 }, { wch: 30 }];
-  XLSX.utils.book_append_sheet(wb, cues, 'Cues');
+/** Every table in the cost export: the spreadsheet's sheets and the PDF's sections. */
+export function costSheets(show: Show, d: Derived): Sheet[] {
+  return [showCostSheet(show, d), inventoryValueSheet(show, d), fuseSheet(show, d), cueSheet(show, d.timing)];
+}
 
+/** Spreadsheet column widths, in characters, for each of `costSheets`. */
+const COST_WIDTHS = [
+  [14, 32, 48, 8, 16, 12, 12, 12, 12, 12],
+  [12, 32, 8, 8, 10, 12, 8, 12, 12, 12, 12, 12, 40],
+  [24, 8, 12, 30, 10, 8, 12, 12],
+  [8, 8, 18, 18, 12, 20, 18, 60, 30],
+];
+
+export async function exportCostXlsx(show: Show, d: Derived) {
+  // Loaded on demand: SheetJS is large and only needed for this export.
+  const XLSX = await import('xlsx');
+  const wb = XLSX.utils.book_new();
+  costSheets(show, d).forEach((sheet, i) => {
+    const title =
+      i === 0
+        ? [[`${show.meta.name}: show cost`], [[show.meta.date, show.meta.location].filter(Boolean).join(' · ')], []]
+        : [];
+    const ws = XLSX.utils.aoa_to_sheet([...title, ...sheetRows(sheet)]);
+    ws['!cols'] = COST_WIDTHS[i].map((wch) => ({ wch }));
+    moneyCols(XLSX, ws, sheet.money, title.length + 1);
+    XLSX.utils.book_append_sheet(wb, ws, sheet.name);
+  });
   XLSX.writeFile(wb, safeFilename(`${show.meta.name} cost`, 'xlsx'));
 }
 
@@ -183,7 +177,7 @@ function csvCell(v: string | number | undefined) {
 }
 
 export function exportCostCsv(show: Show, d: Derived) {
-  const csv = costRows(show, d)
+  const csv = sheetRows(showCostSheet(show, d))
     .map((r) => r.map((v) => csvCell(typeof v === 'number' ? Math.round(v * 100) / 100 : v)).join(','))
     .join('\n');
   downloadBlob(safeFilename(`${show.meta.name} cost`, 'csv'), new Blob([csv], { type: 'text/csv' }));

@@ -77,6 +77,9 @@ export function ReportsTab() {
         </Button>
         <Button onClick={() => void exportCostXlsx(show, d)}>⬇ Cost spreadsheet (.xlsx)</Button>
         <Button onClick={() => exportCostCsv(show, d)}>⬇ Cost .csv</Button>
+        <Button onClick={() => setPrintView('cost')} title="The cost spreadsheet's tables, laid out for paper">
+          🖨 Cost PDF
+        </Button>
         <Button variant="ghost" onClick={() => saveShowFile(show)}>
           ⬇ Show file
         </Button>
