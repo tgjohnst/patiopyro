@@ -1,4 +1,5 @@
 import { nanoid } from 'nanoid';
+import { defaultChecklist } from './checklist';
 import {
   DEFAULT_FUSE_TYPES,
   FIRING_SYSTEM_PRESETS,
@@ -70,5 +71,6 @@ export function createEmptyShow(): Show {
     cueNotes: {},
     sweep: { misfires: [], duds: [] },
     scenes: [],
+    checklist: defaultChecklist(),
   };
 }

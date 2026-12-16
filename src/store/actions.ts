@@ -1,5 +1,6 @@
 import { pinAddress } from '../model/addressing';
 import { itemUnitCost, normalizeCake, tubeCount } from '../model/catalog';
+import { moveSectionIn, moveTaskIn } from '../model/checklist';
 import { MAX_POSITIONS, newPosition, uid } from '../model/defaults';
 import { endpointPlacedId, inKey, nodeKey, outKey, tubeKey } from '../model/endpoints';
 import { controllerFromPreset, presetById, type ModuleModel } from '../model/presets';
@@ -691,4 +692,56 @@ export function removeScene(id: string) {
   mutate((s) => {
     s.scenes = s.scenes.filter((x) => x.id !== id);
   });
+}
+
+// ---------- pre-show checklist ----------
+
+export function addChecklistSection() {
+  const id = uid('check');
+  mutate((s) => void s.checklist.push({ id, name: 'New section', tasks: [] }));
+  return id;
+}
+
+export function renameChecklistSection(id: string, name: string) {
+  mutate((s) => {
+    const section = s.checklist.find((x) => x.id === id);
+    if (section) section.name = name;
+  });
+}
+
+export function removeChecklistSection(id: string) {
+  mutate((s) => void (s.checklist = s.checklist.filter((x) => x.id !== id)));
+}
+
+export function moveChecklistSection(id: string, index: number) {
+  mutate((s) => moveSectionIn(s.checklist, id, index));
+}
+
+/** Add an empty task after another one, or at the end of the section. */
+export function addChecklistTask(sectionId: string, afterId?: string) {
+  const id = uid('task');
+  mutate((s) => {
+    const tasks = s.checklist.find((x) => x.id === sectionId)?.tasks;
+    if (!tasks) return;
+    const after = tasks.findIndex((t) => t.id === afterId);
+    tasks.splice(after < 0 ? tasks.length : after + 1, 0, { id, text: '' });
+  });
+  return id;
+}
+
+export function updateChecklistTask(id: string, text: string) {
+  mutate((s) => {
+    const task = s.checklist.flatMap((x) => x.tasks).find((t) => t.id === id);
+    if (task) task.text = text;
+  });
+}
+
+export function removeChecklistTask(id: string) {
+  mutate((s) => {
+    for (const section of s.checklist) section.tasks = section.tasks.filter((t) => t.id !== id);
+  });
+}
+
+export function moveChecklistTask(id: string, sectionId: string, index: number) {
+  mutate((s) => moveTaskIn(s.checklist, id, sectionId, index));
 }

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { SoundMode } from '../lib/sound';
 
-export type Tab = 'inventory' | 'site' | 'positions' | 'firing' | 'timeline' | 'reports';
+export type Tab = 'inventory' | 'site' | 'positions' | 'firing' | 'timeline' | 'checklist' | 'reports';
 export type PrintView = 'worksheet' | 'plan' | 'overview' | 'sweep' | null;
 export type TimelineGraph = 'shots' | 'cost';
 

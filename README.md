@@ -69,12 +69,13 @@ Each screen from the demo show, in the order you'd plan a show. Click one for th
   - Drag onto another row to link cues.
   - Scenes: colored, named sections of the timeline. Draw one on the Scenes strip or wrap selected cues. Any cue in a scene's time range belongs to it. Dragging a scene moves its cues with it and stops at the neighbouring scene; dragging an edge resizes it. Removing a scene leaves its cues in place. Scenes also appear in Show mode, the show plan and the `.xlsx` cue sheet.
   - Play/scrub playhead.
+- **Pre-show checklist:** higher-level tasks on the Checklist tab, grouped in sections you name (day before, day of, 2 hours before…). Drag tasks and sections to reorder them. Starts with a default set of final checks and prints at the end of the setup worksheet.
 - **Reports:**
   - Totals for fuse by type (with tie-in allowance, waste and rolls), igniters with spares, cues used vs. available, and module usage.
   - Checks: over-allocated inventory, unconnected items, too many igniters per cue, cues out of range, and positions too close to the audience.
   - Show cost, plus inventory value.
 - **Exports:**
-  - **Setup worksheet** (print / save as PDF): shopping list with fuse, igniters and the supplies from the inventory (with how many to buy), module map, and for each position a layout diagram drawn from the position canvas (boards to scale, items, igniters and fuse), a board list with what sits on each, placement checklists, sub cake breakdowns, a loading and fuse diagram for each rack (fuse type, fire direction and where fuse joins the rack) and step-by-step fuse chains.
+  - **Setup worksheet** (print / save as PDF): shopping list with fuse, igniters and the supplies from the inventory (with how many to buy), module map, and for each position a layout diagram drawn from the position canvas (boards to scale, items, igniters and fuse), a board list with what sits on each, placement checklists, sub cake breakdowns, a loading and fuse diagram for each rack (fuse type, fire direction and where fuse joins the rack) step-by-step fuse chains, and the pre-show checklist.
   - **Cost spreadsheet** (`.xlsx` with cost, inventory, fuse and cue sheets, or `.csv`), including each firework's duration (burst time for shells and rockets), cost per shot and per second, and supplies.
   - **Show plan** (print / save as PDF): a large-type cue sheet with times, gaps and district switches.
   - **Show overview** (print / save as PDF, portrait or landscape): a summary to share with guests, a venue or neighbors. Run time, how the show builds, and optional sections for each scene, what's in the show, cost, and safety and site.

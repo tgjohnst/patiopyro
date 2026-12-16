@@ -4,6 +4,7 @@ import { buildCueList } from '../../engine/cues';
 import { sceneChangeAt } from '../../engine/scenes';
 import { positionLayout, type PositionLayout } from '../../engine/layout';
 import { formatLengthIn, formatTime } from '../../lib/format';
+import { printableChecklist } from '../../model/checklist';
 import type { CatalogItem, PlacedItem, Show } from '../../model/schema';
 import { useDerived, useShow } from '../../store/showStore';
 import { useUi } from '../../store/uiStore';
@@ -107,6 +108,7 @@ export function Worksheet() {
   const d = useDerived();
   const sheets = buildPositionSheets(show, d.timing);
   const u = show.settings.units;
+  const checklist = printableChecklist(show.checklist);
   const { totals } = d;
 
   return (
@@ -347,28 +349,24 @@ export function Worksheet() {
         </section>
       ))}
 
-      <section className="break-before avoid-break pt-2">
-        <h2 className="mb-2 border-b border-black text-xl font-bold">Final checks</h2>
-        <ul className="text-sm">
-          {[
-            'Every item is anchored or staked and aimed as planned',
-            'All fuse runs are covered and protected from sparks and moisture',
-            'Igniters are connected per the chains above, with modules disarmed',
-            'Continuity check passes on every wired cue',
-            'Audience is behind the audience line and the fallout area is clear',
-            'Water, extinguisher and first-aid kit on hand',
-            'Operators are wearing PPE',
-            'Operator designated for firewatch',
-            'Controller armed only when the area is clear',
-          ].map((t) => (
-            <li key={t} className="flex py-1">
-              {box}
-              {t}
-            </li>
-          ))}
-        </ul>
+      <section className="break-before pt-2">
+        <h2 className="mb-2 border-b border-black text-xl font-bold">Pre-show checklist</h2>
+        {checklist.map((section) => (
+          <div key={section.id} className="mb-3" data-testid="worksheet-checklist-section">
+            <h3 className="break-after-avoid font-bold">{section.name.trim() || 'Other'}</h3>
+            <ul className="text-sm">
+              {section.tasks.map((t) => (
+                <li key={t.id} className="avoid-break flex py-1">
+                  {box}
+                  <span>{t.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {checklist.length === 0 && <p className="text-xs text-gray-500">No checklist tasks.</p>}
         {d.issues.filter((i) => i.level !== 'info').length > 0 && (
-          <div className="mt-3 border border-black p-2 text-xs">
+          <div className="avoid-break mt-3 border border-black p-2 text-xs">
             <b>Open warnings at print time:</b>
             <ul className="list-disc pl-4">
               {d.issues

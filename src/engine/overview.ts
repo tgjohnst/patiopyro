@@ -76,7 +76,10 @@ export interface ShowOverview {
   shots: number;
   pieces: number;
   products: number;
+  /** Remote cues fired. Receiver cues linked to one remote cue count once. */
   cues: number;
+  /** Receiver cues those remote cues fire; more than `cues` when receivers are linked. */
+  moduleCues: number;
   cost: number;
   binSec: number;
   bins: IntensityBin[];
@@ -187,6 +190,7 @@ export function buildOverview(show: Show, timing: TimingResult): ShowOverview {
   const durationSec = timing.showEndSec;
   const binSec = overviewBinSec(durationSec);
   const bins = binIntensity(effects, show, binSec, durationSec);
+  const cues = buildCueList(show, timing).filter((c) => c.time !== null);
   const all = productUses(effects, byId, show);
   const sum = (uses: ProductUse[], k: 'shots' | 'cost' | 'qty') => uses.reduce((n, u) => n + u[k], 0);
 
@@ -256,7 +260,8 @@ export function buildOverview(show: Show, timing: TimingResult): ShowOverview {
     shots: sum(all, 'shots'),
     pieces: sum(all, 'qty'),
     products: all.length,
-    cues: buildCueList(show, timing).filter((c) => c.time !== null).length,
+    cues: cues.length,
+    moduleCues: cues.reduce((n, c) => n + c.pins.length, 0),
     cost: sum(all, 'cost'),
     binSec,
     bins,

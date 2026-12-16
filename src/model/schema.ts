@@ -1,3 +1,4 @@
+import { defaultChecklist } from './checklist';
 import { z } from 'zod';
 import { enforceBlockProgramming } from './programming';
 import { CAKE_COLORS, CAKE_EFFECTS, CAKE_TAGS, CAKE_WEIGHT_CLASSES, LEGACY_DEFAULT_WORKSHEET_SUPPLIES } from './constants';
@@ -303,6 +304,13 @@ export const sweepSchema = z.object({
   duds: z.array(z.string()).default([]),
 });
 
+/** A named group of pre-show tasks, such as "Day before". */
+export const checklistSectionSchema = z.object({
+  id,
+  name: z.string(),
+  tasks: z.array(z.object({ id, text: z.string() })),
+});
+
 export const showSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   meta: z.object({
@@ -338,6 +346,8 @@ export const showSchema = z.object({
   cueNotes: z.record(z.string(), z.string()),
   scenes: z.array(sceneSchema).default([]),
   sweep: sweepSchema.default({ misfires: [], duds: [] }),
+  /** Pre-show tasks by section, printed on the setup worksheet. */
+  checklist: z.array(checklistSectionSchema).default(defaultChecklist),
 });
 
 export type SubCake = z.infer<typeof subCakeSchema>;
@@ -363,6 +373,7 @@ export type FiringModule = z.infer<typeof moduleSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
 export type Scene = z.infer<typeof sceneSchema>;
 export type Sweep = z.infer<typeof sweepSchema>;
+export type ChecklistSection = z.infer<typeof checklistSectionSchema>;
 export type Show = z.infer<typeof showSchema>;
 
 /** Migrate older show files to the current schema, then validate. */

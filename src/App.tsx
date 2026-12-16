@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 import { Badge, Button } from './components/ui';
+import { ChecklistTab } from './features/checklist/ChecklistTab';
 import { InventoryPanel } from './features/inventory/InventoryPanel';
 import { InventoryTab } from './features/inventory/InventoryTab';
 import { FiringTab } from './features/firing/FiringTab';
@@ -24,6 +25,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'positions', label: 'Positions' },
   { id: 'firing', label: 'Firing System' },
   { id: 'timeline', label: 'Timeline' },
+  { id: 'checklist', label: 'Checklist' },
   { id: 'reports', label: 'Reports' },
 ];
 
@@ -183,6 +185,7 @@ export default function App() {
             {tab === 'positions' && <PositionsTab />}
             {tab === 'firing' && <FiringTab />}
             {tab === 'timeline' && <TimelineTab />}
+            {tab === 'checklist' && <ChecklistTab />}
             {tab === 'reports' && <ReportsTab />}
           </main>
         </div>

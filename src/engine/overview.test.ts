@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { flatAddressId } from '../model/addressing';
 import { itemShots, itemUnitCost } from '../model/catalog';
 import { createDemoShow } from '../model/demo';
 import { buildOverview, describeProduct, distanceToSegment, formatClock, formatShowDate, overviewBinSec, productLooks } from './overview';
@@ -54,6 +55,17 @@ describe('buildOverview', () => {
     const u = buildOverview(untimed, t);
     expect(u.pieces).toBe(t.effects.length);
     expect(u.untimed).toBe(t.unscheduled.length);
+  });
+
+  it('counts linked receiver cues once, and says how many receiver cues they fire', () => {
+    expect(o.moduleCues).toBe(o.cues);
+    const linked = createDemoShow();
+    const wired = linked.firing.modules.filter((m) => linked.fuseNodes.some((n) => n.kind === 'igniter' && n.moduleId === m.id));
+    wired[1].startCue = wired[0].startCue;
+    for (let cue = 1; cue <= linked.firing.controller.cuesPerChannel; cue++) linked.cueTimes[flatAddressId(cue)] ??= cue;
+    const l = buildOverview(linked, computeTiming(linked));
+    expect(l.moduleCues).toBe(o.moduleCues);
+    expect(l.cues).toBeLessThan(l.moduleCues);
   });
 
   it('works for a show with no scenes', () => {

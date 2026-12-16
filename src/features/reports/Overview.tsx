@@ -239,7 +239,11 @@ function BuildPage({ show, o, options, portrait }: { show: Show; o: ShowOverview
         <Tile label="Shots" value={count(o.shots)} />
         <Tile label="Fireworks fired" value={count(o.pieces)} />
         <Tile label="Different products" value={count(o.products)} />
-        <Tile label="Cues" value={count(o.cues)} />
+        <Tile
+          label="Cues"
+          value={count(o.cues)}
+          sub={o.moduleCues > o.cues ? `from ${count(o.moduleCues)} wired` : undefined}
+        />
         <Tile label="Firing positions" value={count(o.positions.length)} />
         <Tile label="Busiest moment" value={count(o.peak?.shots ?? 0)} sub={`shots / ${o.binSec} s`} />
         <Tile label="Average pace" value={minutes > 0 ? count(o.shots / minutes) : '0'} sub="shots / min" />
