@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { defaultChecklist, moveSectionIn, moveTaskIn, printableChecklist, stepTask } from './checklist';
+import { defaultChecklist, moveSectionIn, moveTaskIn, printableChecklist, stepTask, tagsOf, textOn } from './checklist';
 import { createEmptyShow } from './defaults';
 import { parseShow, type ChecklistSection } from './schema';
 
 const make = (): ChecklistSection[] => [
-  { id: 'a', name: 'A', tasks: ['1', '2', '3'].map((id) => ({ id, text: `Task ${id}` })) },
-  { id: 'b', name: 'B', tasks: [{ id: '4', text: ' ' }] },
+  { id: 'a', name: 'A', tasks: ['1', '2', '3'].map((id) => ({ id, text: `Task ${id}`, tagIds: [] })) },
+  { id: 'b', name: 'B', tasks: [{ id: '4', text: ' ', tagIds: [] }] },
   { id: 'c', name: 'C', tasks: [] },
 ];
 const ids = (s: ChecklistSection[]) => s.map((x) => x.id + x.tasks.map((t) => t.id).join(''));
@@ -45,6 +45,21 @@ describe('checklist', () => {
     expect(stepTask(s, '3', 1)).toEqual({ sectionId: 'b', index: 0 });
     expect(stepTask(s, '4', -1)).toEqual({ sectionId: 'a', index: 3 });
     expect(stepTask(s, '1', -1)).toBeNull();
+  });
+
+  it('opens checklists saved before tags existed', () => {
+    const { checklistTags, ...old } = createEmptyShow();
+    const checklist = [{ id: 'a', name: 'A', tasks: [{ id: '1', text: 'Task 1' }] }];
+    const show = parseShow({ ...old, checklist });
+    expect(show.checklistTags).toEqual(checklistTags);
+    expect(show.checklist[0].tasks[0].tagIds).toEqual([]);
+  });
+
+  it('lists a task\'s tags in tag order and picks readable text for them', () => {
+    const tags = ['x', 'y', 'z'].map((id) => ({ id, name: id, color: '#000000' }));
+    expect(tagsOf({ tagIds: ['z', 'gone', 'x'] }, tags).map((t) => t.id)).toEqual(['x', 'z']);
+    expect(textOn('#facc15')).toBe('#000000');
+    expect(textOn('#4f46e5')).toBe('#ffffff');
   });
 
   it('prints only tasks with text', () => {

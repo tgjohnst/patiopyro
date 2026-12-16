@@ -16,6 +16,7 @@ import type {
   Assortment,
   Board,
   CatalogItem,
+  ChecklistTag,
   Controller,
   FiringModule,
   FuseType,
@@ -724,7 +725,7 @@ export function addChecklistTask(sectionId: string, afterId?: string) {
     const tasks = s.checklist.find((x) => x.id === sectionId)?.tasks;
     if (!tasks) return;
     const after = tasks.findIndex((t) => t.id === afterId);
-    tasks.splice(after < 0 ? tasks.length : after + 1, 0, { id, text: '' });
+    tasks.splice(after < 0 ? tasks.length : after + 1, 0, { id, text: '', tagIds: [] });
   });
   return id;
 }
@@ -744,4 +745,39 @@ export function removeChecklistTask(id: string) {
 
 export function moveChecklistTask(id: string, sectionId: string, index: number) {
   mutate((s) => moveTaskIn(s.checklist, id, sectionId, index));
+}
+
+/** Add a tag in the next unused color, and put it on a task if one is given. */
+export function addChecklistTag(name: string, taskId?: string) {
+  const id = uid('tag');
+  mutate((s) => {
+    s.checklistTags.push({ id, name, color: nextSceneColor(s.checklistTags) });
+    s.checklist.flatMap((x) => x.tasks).find((t) => t.id === taskId)?.tagIds.push(id);
+  });
+  return id;
+}
+
+export function updateChecklistTag(id: string, patch: Partial<Omit<ChecklistTag, 'id'>>) {
+  mutate((s) => {
+    const tag = s.checklistTags.find((t) => t.id === id);
+    if (tag) Object.assign(tag, patch);
+  });
+}
+
+/** Delete a tag and take it off every task. */
+export function removeChecklistTag(id: string) {
+  mutate((s) => {
+    s.checklistTags = s.checklistTags.filter((t) => t.id !== id);
+    for (const task of s.checklist.flatMap((x) => x.tasks)) {
+      if (task.tagIds.includes(id)) task.tagIds = task.tagIds.filter((t) => t !== id);
+    }
+  });
+}
+
+export function setChecklistTaskTag(taskId: string, tagId: string, on: boolean) {
+  mutate((s) => {
+    const task = s.checklist.flatMap((x) => x.tasks).find((t) => t.id === taskId);
+    if (!task || task.tagIds.includes(tagId) === on) return;
+    task.tagIds = on ? [...task.tagIds, tagId] : task.tagIds.filter((t) => t !== tagId);
+  });
 }

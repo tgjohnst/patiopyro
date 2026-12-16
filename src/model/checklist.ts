@@ -1,4 +1,4 @@
-import type { ChecklistSection } from './schema';
+import type { ChecklistSection, ChecklistTag } from './schema';
 
 /** Final checks every show starts with. They can be edited, moved or deleted on the Checklist tab. */
 const DEFAULT_FINAL_CHECKS = [
@@ -25,7 +25,7 @@ export function defaultChecklist(): ChecklistSection[] {
     {
       id: 'check_final',
       name: 'Final checks',
-      tasks: DEFAULT_FINAL_CHECKS.map((text, i) => ({ id: `task_final_${i + 1}`, text })),
+      tasks: DEFAULT_FINAL_CHECKS.map((text, i) => ({ id: `task_final_${i + 1}`, text, tagIds: [] })),
     },
   ];
 }
@@ -57,6 +57,20 @@ export function stepTask(sections: ChecklistSection[], taskId: string, dir: -1 |
   if (index >= 0 && index < sections[si].tasks.length) return { sectionId: sections[si].id, index };
   const next = sections[si + dir];
   return next ? { sectionId: next.id, index: dir === 1 ? 0 : next.tasks.length } : null;
+}
+
+/** A task's tags, in the order the tags are listed. */
+export function tagsOf(task: { tagIds: string[] }, tags: ChecklistTag[]) {
+  return tags.filter((t) => task.tagIds.includes(t.id));
+}
+
+/** Black or white, whichever reads better on a #rrggbb color. */
+export function textOn(color: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(color.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000000' : '#ffffff';
 }
 
 /** What prints: tasks with text, in sections that have any. */

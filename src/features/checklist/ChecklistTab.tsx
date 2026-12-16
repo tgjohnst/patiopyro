@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Button, EmptyState } from '../../components/ui';
-import { stepTask } from '../../model/checklist';
+import { stepTask, tagsOf } from '../../model/checklist';
 import type { ChecklistSection } from '../../model/schema';
 import {
   addChecklistSection,
@@ -15,6 +15,8 @@ import {
 } from '../../store/actions';
 import { useShow } from '../../store/showStore';
 import { useUi } from '../../store/uiStore';
+import { TagEditor, TagPicker } from './ChecklistTags';
+import { TagChip } from './TagChip';
 
 /** `index` counts the tasks (or sections) around the drop without the dragged one. */
 type Drag =
@@ -28,6 +30,7 @@ const DropLine = () => <div className="h-0.5 rounded bg-amber-400" data-testid="
 
 export function ChecklistTab() {
   const sections = useShow((s) => s.checklist);
+  const tags = useShow((s) => s.checklistTags);
   const setPrintView = useUi((u) => u.setPrintView);
   const [drag, setDrag] = useState<Drag | null>(null);
   /** The task or section just added, which takes the cursor. */
@@ -110,14 +113,16 @@ export function ChecklistTab() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="mr-auto">
+        <div className="min-w-64 flex-1">
           <h2 className="text-lg font-semibold text-slate-100">Pre-show checklist</h2>
           <p className="text-sm text-slate-500">
-            Prints at the end of the setup worksheet. Drag ⠿ to reorder tasks and sections. Empty sections don't print.
+            Prints at the end of the setup worksheet, one page per section. Drag ⠿ to reorder tasks and sections. Empty sections don't print.
           </p>
         </div>
         <Button onClick={() => setPrintView('worksheet')}>🖨 Worksheet PDF</Button>
       </div>
+
+      <TagEditor />
 
       {sections.length === 0 && (
         <EmptyState title="No checklist yet">Add a section, such as "Day before", then fill in its tasks.</EmptyState>
@@ -179,20 +184,30 @@ export function ChecklistTab() {
                             if (to) moveChecklistTask(t.id, to.sectionId, to.index);
                           })}
                         />
-                        <textarea
-                          aria-label="Task"
-                          placeholder="What needs doing?"
-                          rows={1}
-                          autoFocus={t.id === focusId}
-                          className="field-sizing-content min-w-0 flex-1 resize-none rounded-md border border-slate-800 bg-slate-900 px-2 py-1 text-sm text-slate-100 placeholder:text-slate-600 focus:border-amber-500 focus:outline-none"
-                          value={t.text}
-                          onChange={(e) => updateChecklistTask(t.id, e.target.value.replace(/\s*\n\s*/g, ' '))}
-                          onKeyDown={(e) => {
-                            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
-                            e.preventDefault();
-                            if (t.text.trim()) setFocusId(addChecklistTask(s.id, t.id));
-                          }}
-                        />
+                        <div className="flex min-w-0 flex-1 flex-col gap-1">
+                          <textarea
+                            aria-label="Task"
+                            placeholder="What needs doing?"
+                            rows={1}
+                            autoFocus={t.id === focusId}
+                            className="field-sizing-content w-full resize-none rounded-md border border-slate-800 bg-slate-900 px-2 py-1 text-sm text-slate-100 placeholder:text-slate-600 focus:border-amber-500 focus:outline-none"
+                            value={t.text}
+                            onChange={(e) => updateChecklistTask(t.id, e.target.value.replace(/\s*\n\s*/g, ' '))}
+                            onKeyDown={(e) => {
+                              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+                              e.preventDefault();
+                              if (t.text.trim()) setFocusId(addChecklistTask(s.id, t.id));
+                            }}
+                          />
+                          {tagsOf(t, tags).length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                              {tagsOf(t, tags).map((tag) => (
+                                <TagChip key={tag.id} tag={tag} />
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <TagPicker task={t} />
                         <Button
                           variant="ghost"
                           size="sm"
