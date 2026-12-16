@@ -72,5 +72,6 @@ export function createEmptyShow(): Show {
     sweep: { misfires: [], duds: [] },
     scenes: [],
     checklist: defaultChecklist(),
+    checklistTags: [],
   };
 }

@@ -99,7 +99,7 @@ export function nextSceneName(scenes: Scene[]) {
   return `Scene ${n}`;
 }
 
-export function nextSceneColor(scenes: Scene[]) {
+export function nextSceneColor(scenes: Pick<Scene, 'color'>[]) {
   const used = new Set(scenes.map((s) => s.color));
   return SCENE_COLORS.find((c) => !used.has(c)) ?? SCENE_COLORS[scenes.length % SCENE_COLORS.length];
 }

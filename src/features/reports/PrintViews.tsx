@@ -4,10 +4,11 @@ import { buildCueList } from '../../engine/cues';
 import { sceneChangeAt } from '../../engine/scenes';
 import { positionLayout, type PositionLayout } from '../../engine/layout';
 import { formatLengthIn, formatTime } from '../../lib/format';
-import { printableChecklist } from '../../model/checklist';
+import { printableChecklist, tagsOf } from '../../model/checklist';
 import type { CatalogItem, PlacedItem, Show } from '../../model/schema';
 import { useDerived, useShow } from '../../store/showStore';
 import { useUi } from '../../store/uiStore';
+import { TagChip } from '../checklist/TagChip';
 import { Overview } from './Overview';
 import { overviewPageCss } from './overviewPage';
 import { SweepList } from './SweepList';
@@ -349,35 +350,47 @@ export function Worksheet() {
         </section>
       ))}
 
-      <section className="break-before pt-2">
-        <h2 className="mb-2 border-b border-black text-xl font-bold">Pre-show checklist</h2>
-        {checklist.map((section) => (
-          <div key={section.id} className="mb-3" data-testid="worksheet-checklist-section">
-            <h3 className="break-after-avoid font-bold">{section.name.trim() || 'Other'}</h3>
-            <ul className="text-sm">
-              {section.tasks.map((t) => (
-                <li key={t.id} className="avoid-break flex py-1">
-                  {box}
-                  <span>{t.text}</span>
-                </li>
+      {/* Each section starts its own page, so it can be handed out or pinned up by itself. */}
+      {checklist.map((section) => (
+        <section key={section.id} className="break-before pt-2" data-testid="worksheet-checklist-section">
+          <div className="text-xs tracking-widest text-gray-500 uppercase">Pre-show checklist</div>
+          <h2 className="break-after-avoid mb-2 border-b border-black text-xl font-bold">{section.name.trim() || 'Other'}</h2>
+          <ul className="text-sm">
+            {section.tasks.map((t) => (
+              <li key={t.id} className="avoid-break flex py-1">
+                {box}
+                <span className="min-w-0">
+                  {t.text}
+                  {tagsOf(t, show.checklistTags).map((tag) => (
+                    <Fragment key={tag.id}>
+                      {' '}
+                      <TagChip tag={tag} />
+                    </Fragment>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {checklist.length === 0 && (
+        <section className="break-before pt-2">
+          <h2 className="mb-2 border-b border-black text-xl font-bold">Pre-show checklist</h2>
+          <p className="text-xs text-gray-500">No checklist tasks.</p>
+        </section>
+      )}
+      {d.issues.filter((i) => i.level !== 'info').length > 0 && (
+        <div className="avoid-break mt-3 border border-black p-2 text-xs">
+          <b>Open warnings at print time:</b>
+          <ul className="list-disc pl-4">
+            {d.issues
+              .filter((i) => i.level !== 'info')
+              .map((i, n) => (
+                <li key={n}>{i.message}</li>
               ))}
-            </ul>
-          </div>
-        ))}
-        {checklist.length === 0 && <p className="text-xs text-gray-500">No checklist tasks.</p>}
-        {d.issues.filter((i) => i.level !== 'info').length > 0 && (
-          <div className="avoid-break mt-3 border border-black p-2 text-xs">
-            <b>Open warnings at print time:</b>
-            <ul className="list-disc pl-4">
-              {d.issues
-                .filter((i) => i.level !== 'info')
-                .map((i, n) => (
-                  <li key={n}>{i.message}</li>
-                ))}
-            </ul>
-          </div>
-        )}
-      </section>
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

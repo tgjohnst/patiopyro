@@ -304,11 +304,14 @@ export const sweepSchema = z.object({
   duds: z.array(z.string()).default([]),
 });
 
+/** A colored label for checklist tasks, such as who does them. */
+export const checklistTagSchema = z.object({ id, name: z.string(), color: z.string() });
+
 /** A named group of pre-show tasks, such as "Day before". */
 export const checklistSectionSchema = z.object({
   id,
   name: z.string(),
-  tasks: z.array(z.object({ id, text: z.string() })),
+  tasks: z.array(z.object({ id, text: z.string(), tagIds: z.array(z.string()).default([]) })),
 });
 
 export const showSchema = z.object({
@@ -348,6 +351,7 @@ export const showSchema = z.object({
   sweep: sweepSchema.default({ misfires: [], duds: [] }),
   /** Pre-show tasks by section, printed on the setup worksheet. */
   checklist: z.array(checklistSectionSchema).default(defaultChecklist),
+  checklistTags: z.array(checklistTagSchema).default([]),
 });
 
 export type SubCake = z.infer<typeof subCakeSchema>;
@@ -373,6 +377,7 @@ export type FiringModule = z.infer<typeof moduleSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
 export type Scene = z.infer<typeof sceneSchema>;
 export type Sweep = z.infer<typeof sweepSchema>;
+export type ChecklistTag = z.infer<typeof checklistTagSchema>;
 export type ChecklistSection = z.infer<typeof checklistSectionSchema>;
 export type Show = z.infer<typeof showSchema>;
 
