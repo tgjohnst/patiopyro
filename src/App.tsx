@@ -125,6 +125,15 @@ export default function App() {
                       {a.label}
                     </button>
                   ))}
+                  <a
+                    href="https://github.com/tgjohnst/patiopyro"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block border-t border-slate-700 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800"
+                    onClick={() => setFileMenu(false)}
+                  >
+                    GitHub repo ↗
+                  </a>
                 </div>
               </>
             )}
