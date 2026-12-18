@@ -7,6 +7,7 @@ import { formatLengthIn, formatMoney, formatTime } from '../../lib/format';
 import { clearSweepMarks } from '../../store/actions';
 import { useDerived, useShow } from '../../store/showStore';
 import { useUi } from '../../store/uiStore';
+import { LabelsDialog } from '../labels/LabelsDialog';
 import { exportCostCsv, exportCostXlsx } from './exports';
 import { Overview } from './Overview';
 import { OverviewDialog } from './OverviewDialog';
@@ -28,6 +29,7 @@ export function ReportsTab() {
   const { setPrintView, setShowMode, overview } = useUi();
   const [view, setView] = useState<'summary' | 'worksheet' | 'plan' | 'overview'>('summary');
   const [overviewOpen, setOverviewOpen] = useState(false);
+  const [labelsOpen, setLabelsOpen] = useState(false);
   const { totals, cost, issues, timing } = d;
   const u = show.settings.units;
   const fuseTotalIn = totals.fuse.reduce((n, f) => n + f.totalIn, 0);
@@ -75,6 +77,9 @@ export function ReportsTab() {
         <Button onClick={() => setOverviewOpen(true)} title="A summary to share: run time, scenes, what's in the show">
           🖨 Show overview PDF
         </Button>
+        <Button onClick={() => setLabelsOpen(true)} title="Module labels and e-match wire flags, on Avery sheets or plain paper">
+          🏷 Labels…
+        </Button>
         <Button onClick={() => void exportCostXlsx(show, d)}>⬇ Cost spreadsheet (.xlsx)</Button>
         <Button onClick={() => exportCostCsv(show, d)}>⬇ Cost .csv</Button>
         <Button onClick={() => setPrintView('cost')} title="The cost spreadsheet's tables, laid out for paper">
@@ -94,6 +99,7 @@ export function ReportsTab() {
         </div>
       )}
       {overviewOpen && <OverviewDialog onClose={() => setOverviewOpen(false)} />}
+      {labelsOpen && <LabelsDialog onClose={() => setLabelsOpen(false)} />}
       {view === 'overview' && (
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-3 text-sm text-slate-400">

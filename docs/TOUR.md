@@ -77,7 +77,7 @@ The screenshots are generated, not drawn by hand. To refresh them after a UI cha
 1. **At a glance:** show length, cues, e-matches, fuse, modules and cost.
 2. **Checks:** over-used inventory, unconnected items, too many igniters per cue, cues out of range and positions too close to the audience.
 3. **Fuse and igniters:** what to buy, with tie-in allowance, waste and rolls.
-4. **Exports:** printable worksheet, show plan, sweep list and overview, plus the cost as a spreadsheet or PDF.
+4. **Exports:** printable worksheet, show plan, sweep list, overview, and module and e-match labels, plus the cost as a spreadsheet or PDF.
 
 ### Setup worksheet
 

@@ -9,6 +9,8 @@ import type { CatalogItem, PlacedItem, Show } from '../../model/schema';
 import { useDerived, useShow } from '../../store/showStore';
 import { useUi } from '../../store/uiStore';
 import { TagChip } from '../checklist/TagChip';
+import { labelPageCss, labelRun } from '../labels/labelRun';
+import { LabelSheets } from '../labels/LabelSheets';
 import { Overview } from './Overview';
 import { overviewPageCss } from './overviewPage';
 import { PrintTables } from './PrintTables';
@@ -19,7 +21,9 @@ export function PrintView() {
   const printView = useUi((u) => u.printView);
   const setPrintView = useUi((u) => u.setPrintView);
   const overview = useUi((u) => u.overview);
+  const labels = useUi((u) => u.labels);
   const show = useShow((s) => s);
+  const { timing } = useDerived();
 
   useEffect(() => {
     if (!printView) return;
@@ -38,6 +42,12 @@ export function PrintView() {
       {printView === 'plan' && <ShowPlan />}
       {printView === 'sweep' && <SweepList />}
       {(printView === 'inventory' || printView === 'cost') && <PrintTables doc={printView} />}
+      {printView === 'labels' && (
+        <>
+          <style>{labelPageCss}</style>
+          <LabelSheets run={labelRun(show, timing, labels)} />
+        </>
+      )}
       {printView === 'overview' && (
         <>
           {/* Only while printing the overview, so the other documents keep their portrait pages. */}
