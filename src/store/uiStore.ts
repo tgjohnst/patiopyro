@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 import type { SoundMode } from '../lib/sound';
 
 export type Tab = 'inventory' | 'site' | 'positions' | 'firing' | 'timeline' | 'checklist' | 'reports';
-export type PrintView = 'worksheet' | 'plan' | 'overview' | 'sweep' | 'inventory' | 'cost' | null;
+export type PrintView = 'worksheet' | 'plan' | 'overview' | 'sweep' | 'inventory' | 'cost' | 'labels' | null;
 export type TimelineGraph = 'shots' | 'cost';
 
 /** What goes in the show overview PDF. The at-a-glance page is always included. */
@@ -29,6 +29,21 @@ export const DEFAULT_OVERVIEW: OverviewOptions = {
   orientation: 'landscape',
 };
 
+export type LabelKind = 'module' | 'ematch';
+export type LabelStockId = '5160' | '5167' | '5195' | 'sheet';
+
+/** What a label print run prints, and on what. */
+export interface LabelOptions {
+  kind: LabelKind;
+  stock: LabelStockId;
+  /** Labels already used on the first Avery sheet. */
+  skip: number;
+  /** Modules left out of the run (with their e-matches). */
+  excludedModules: string[];
+}
+
+export const DEFAULT_LABELS: LabelOptions = { kind: 'module', stock: '5160', skip: 0, excludedModules: [] };
+
 interface UiState {
   tab: Tab;
   positionId: string | null;
@@ -40,6 +55,7 @@ interface UiState {
   graphBinSec: number;
   graphs: Record<TimelineGraph, boolean>;
   overview: OverviewOptions;
+  labels: LabelOptions;
   /** Show mode cue callouts on this device. */
   showSound: SoundMode;
   setTab: (tab: Tab) => void;
@@ -51,6 +67,7 @@ interface UiState {
   setGraphBinSec: (sec: number) => void;
   toggleGraph: (g: TimelineGraph) => void;
   setOverview: (patch: Partial<OverviewOptions>) => void;
+  setLabels: (patch: Partial<LabelOptions>) => void;
   setShowSound: (mode: SoundMode) => void;
 }
 
@@ -66,6 +83,7 @@ export const useUi = create<UiState>()(
       graphBinSec: 5,
       graphs: { shots: true, cost: true },
       overview: DEFAULT_OVERVIEW,
+      labels: DEFAULT_LABELS,
       showSound: 'off',
       setTab: (tab) => set({ tab }),
       setPositionId: (positionId) => set({ positionId }),
@@ -76,6 +94,7 @@ export const useUi = create<UiState>()(
       setGraphBinSec: (graphBinSec) => set({ graphBinSec }),
       toggleGraph: (g) => set((s) => ({ graphs: { ...s.graphs, [g]: !s.graphs[g] } })),
       setOverview: (patch) => set((s) => ({ overview: { ...s.overview, ...patch } })),
+      setLabels: (patch) => set((s) => ({ labels: { ...s.labels, ...patch } })),
       setShowSound: (showSound) => set({ showSound }),
     }),
     {
@@ -87,12 +106,19 @@ export const useUi = create<UiState>()(
         graphBinSec: s.graphBinSec,
         graphs: s.graphs,
         overview: s.overview,
+        // The label type and stock carry over; which labels and the sheet offset are per run.
+        labels: { ...DEFAULT_LABELS, kind: s.labels.kind, stock: s.labels.stock },
         showSound: s.showSound,
       }),
       // Options added in later versions fall back to their defaults.
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<UiState>;
-        return { ...current, ...p, overview: { ...current.overview, ...p.overview } };
+        return {
+          ...current,
+          ...p,
+          overview: { ...current.overview, ...p.overview },
+          labels: { ...current.labels, ...p.labels },
+        };
       },
     },
   ),
