@@ -44,7 +44,7 @@ test('show overview: new show fields, sections to choose, prints landscape acros
   await page.getByRole('button', { name: 'Add background image' }).click();
   await (await chooser).setFiles({ name: 'yard.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') });
 
-  await page.getByRole('button', { name: /^Reports/ }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
   await page.getByRole('button', { name: 'Show overview', exact: true }).click();
   const doc = page.getByTestId('overview');
   await expect(doc.getByRole('heading', { level: 1 })).toHaveText('Backyard Fourth (demo)');
@@ -81,7 +81,8 @@ test('show overview: new show fields, sections to choose, prints landscape acros
   await page.screenshot({ path: 'test-results/shots/overview-preview.png', fullPage: true });
 
   // Choose sections: the preview follows along.
-  await page.getByRole('button', { name: '🖨 Show overview PDF' }).click();
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  await page.getByTestId('doc-overview').getByRole('button', { name: 'Choose sections…' }).click();
   const dialog = page.getByTestId('overview-dialog');
   await dialog.getByLabel(/^Cost/).check();
   await dialog.getByLabel(/^Safety and site/).check();
@@ -119,7 +120,8 @@ test('show overview: new show fields, sections to choose, prints landscape acros
   await page.emulateMedia({ media: 'screen' });
 
   // Portrait: the same sections on taller, narrower pages.
-  await page.getByRole('button', { name: '🖨 Show overview PDF' }).click();
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  await page.getByTestId('doc-overview').getByRole('button', { name: 'Choose sections…' }).click();
   await page.getByTestId('overview-dialog').getByLabel('Portrait').check();
   await page.getByRole('button', { name: /Print \/ save PDF/ }).click();
   await page.waitForFunction(() => (window as unknown as { __printed: number }).__printed === 2);
@@ -131,8 +133,9 @@ test('show overview: new show fields, sections to choose, prints landscape acros
 
   // The choices are remembered.
   await page.reload();
-  await page.getByRole('button', { name: /^Reports/ }).click();
-  await page.getByRole('button', { name: '🖨 Show overview PDF' }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  await page.getByTestId('doc-overview').getByRole('button', { name: 'Choose sections…' }).click();
   await expect(page.getByTestId('overview-dialog').getByLabel(/^Cost/)).toBeChecked();
   await expect(page.getByTestId('overview-dialog').getByLabel('A4')).toBeChecked();
   await expect(page.getByTestId('overview-dialog').getByLabel('Portrait')).toBeChecked();

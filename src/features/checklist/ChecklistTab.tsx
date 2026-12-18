@@ -31,7 +31,7 @@ const DropLine = () => <div className="h-0.5 rounded bg-amber-400" data-testid="
 export function ChecklistTab() {
   const sections = useShow((s) => s.checklist);
   const tags = useShow((s) => s.checklistTags);
-  const setPrintView = useUi((u) => u.setPrintView);
+  const openExports = useUi((u) => u.openExports);
   const [drag, setDrag] = useState<Drag | null>(null);
   /** The task or section just added, which takes the cursor. */
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -119,7 +119,9 @@ export function ChecklistTab() {
             Prints at the end of the setup worksheet, one page per section. Drag ⠿ to reorder tasks and sections. Empty sections don't print.
           </p>
         </div>
-        <Button onClick={() => setPrintView('worksheet')}>🖨 Worksheet PDF</Button>
+        <Button onClick={() => openExports('worksheet')} title="The checklist prints at the end of the setup worksheet">
+          🖨 Print &amp; export…
+        </Button>
       </div>
 
       <TagEditor />

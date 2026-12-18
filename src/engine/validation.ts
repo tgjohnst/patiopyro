@@ -3,9 +3,13 @@ import type { Show } from '../model/schema';
 import type { TimingResult } from './timing';
 import type { Totals } from './totals';
 
+/** Where in the app a problem is fixed. */
+export type IssueArea = 'inventory' | 'site' | 'firing' | 'positions' | 'timeline';
+
 export interface Issue {
   level: 'error' | 'warning' | 'info';
   message: string;
+  area: IssueArea;
   positionId?: string;
 }
 
@@ -29,6 +33,7 @@ export function validateShow(show: Show, timing: TimingResult, totals: Totals): 
       issues.push({
         level: 'error',
         message: `${inv.name}: ${inv.used} used but only ${inv.owned} in inventory.`,
+        area: 'inventory',
       });
     }
   }
@@ -37,6 +42,7 @@ export function validateShow(show: Show, timing: TimingResult, totals: Totals): 
     issues.push({
       level: 'error',
       message: `${ctrl.name} supports ${ctrl.maxModules} modules; ${modules.length} configured.`,
+      area: 'firing',
     });
   }
 
@@ -49,6 +55,7 @@ export function validateShow(show: Show, timing: TimingResult, totals: Totals): 
       issues.push({
         level: 'error',
         message: `An igniter at ${posName(n.positionId)} references a deleted module.`,
+        area: 'positions',
         positionId: n.positionId,
       });
       continue;
@@ -57,6 +64,7 @@ export function validateShow(show: Show, timing: TimingResult, totals: Totals): 
       issues.push({
         level: 'error',
         message: `${mod.name} has no cue ${n.pin} (it has ${mod.cueCount}).`,
+        area: 'positions',
         positionId: n.positionId,
       });
     }
@@ -64,6 +72,7 @@ export function validateShow(show: Show, timing: TimingResult, totals: Totals): 
       issues.push({
         level: 'warning',
         message: `${mod.name} cue ${n.pin} is wired at ${posName(n.positionId)} but the module is at ${posName(mod.positionId)}.`,
+        area: 'positions',
         positionId: n.positionId,
       });
     }
@@ -81,6 +90,7 @@ export function validateShow(show: Show, timing: TimingResult, totals: Totals): 
       issues.push({
         level: 'warning',
         message: `${mod.name} cue ${pin} has ${count} igniters; ${ctrl.name} is set to fire at most ${ctrl.maxIgnitersPerCue} per cue.`,
+        area: 'positions',
         positionId: mod.positionId ?? undefined,
       });
     }
@@ -89,22 +99,23 @@ export function validateShow(show: Show, timing: TimingResult, totals: Totals): 
   for (const [addr, pins] of addressPins) {
     const label = describeAddress(ctrl, modules, addr).label;
     if (!addressInRange(ctrl, modules, addr)) {
-      issues.push({ level: 'error', message: `${label} is outside the controller's range.` });
+      issues.push({ level: 'error', message: `${label} is outside the controller's range.`, area: 'firing' });
     }
     if (show.cueTimes[addr] === undefined) {
-      issues.push({ level: 'warning', message: `${label} is wired but has no fire time.` });
+      issues.push({ level: 'warning', message: `${label} is wired but has no fire time.`, area: 'timeline' });
     }
     if (pins.size > 1) {
       issues.push({
         level: 'info',
         message: `${label} is linked across ${pins.size} module cues and fires them together.`,
+        area: 'firing',
       });
     }
   }
 
   for (const m of modules) {
     if (!m.positionId) {
-      issues.push({ level: 'warning', message: `${m.name} is not assigned to a position.` });
+      issues.push({ level: 'warning', message: `${m.name} is not assigned to a position.`, area: 'firing' });
     }
   }
 
@@ -113,6 +124,7 @@ export function validateShow(show: Show, timing: TimingResult, totals: Totals): 
     issues.push({
       level: 'warning',
       message: `${u.name}${where} at ${posName(u.positionId)} isn't connected to a timed cue.`,
+      area: 'positions',
       positionId: u.positionId,
     });
   }
@@ -124,6 +136,7 @@ export function validateShow(show: Show, timing: TimingResult, totals: Totals): 
       issues.push({
         level: 'error',
         message: `${p.name} is ${d.toFixed(0)} ft from the audience line, inside its ${p.safetyRadiusFt} ft safety radius.`,
+        area: 'site',
         positionId: p.id,
       });
     }

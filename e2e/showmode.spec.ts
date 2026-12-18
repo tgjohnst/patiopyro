@@ -7,7 +7,7 @@ test('show mode time controls: steps, previous cue, go to a time, cue list and s
   await page.goto('/');
   await page.getByRole('button', { name: 'File ▾' }).click();
   await page.getByRole('button', { name: 'Load demo show' }).click();
-  await page.getByRole('button', { name: /^Reports/ }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
   await page.getByRole('button', { name: '▶ Show mode' }).click();
 
   const clock = page.getByTestId('show-clock');

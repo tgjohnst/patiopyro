@@ -6,6 +6,12 @@ export type Tab = 'inventory' | 'site' | 'positions' | 'firing' | 'timeline' | '
 export type PrintView = 'worksheet' | 'plan' | 'overview' | 'sweep' | 'inventory' | 'cost' | 'labels' | null;
 export type TimelineGraph = 'shots' | 'cost';
 
+/** The documents in Print & export. */
+export type DocId = 'inventory' | 'cost' | 'overview' | 'worksheet' | 'labels' | 'plan' | 'sweep';
+
+/** The app-wide dialog that is open: Print & export (optionally pointing at one document) or a document's options. */
+export type Dialog = { kind: 'exports'; focus: DocId | null } | { kind: 'overview' } | { kind: 'labels' } | null;
+
 /** What goes in the show overview PDF. The at-a-glance page is always included. */
 export interface OverviewOptions {
   scenes: boolean;
@@ -51,6 +57,7 @@ interface UiState {
   inventoryOpen: boolean;
   showMode: boolean;
   printView: PrintView;
+  dialog: Dialog;
   /** Timeline graph rows: bin size and which are shown. */
   graphBinSec: number;
   graphs: Record<TimelineGraph, boolean>;
@@ -64,6 +71,9 @@ interface UiState {
   toggleInventory: () => void;
   setShowMode: (on: boolean) => void;
   setPrintView: (v: PrintView) => void;
+  openDialog: (d: Dialog) => void;
+  /** Print & export, with `focus` picked. */
+  openExports: (focus?: DocId) => void;
   setGraphBinSec: (sec: number) => void;
   toggleGraph: (g: TimelineGraph) => void;
   setOverview: (patch: Partial<OverviewOptions>) => void;
@@ -80,6 +90,7 @@ export const useUi = create<UiState>()(
       inventoryOpen: true,
       showMode: false,
       printView: null,
+      dialog: null,
       graphBinSec: 5,
       graphs: { shots: true, cost: true },
       overview: DEFAULT_OVERVIEW,
@@ -91,6 +102,8 @@ export const useUi = create<UiState>()(
       toggleInventory: () => set((s) => ({ inventoryOpen: !s.inventoryOpen })),
       setShowMode: (showMode) => set({ showMode }),
       setPrintView: (printView) => set({ printView }),
+      openDialog: (dialog) => set({ dialog }),
+      openExports: (focus) => set({ dialog: { kind: 'exports', focus: focus ?? null } }),
       setGraphBinSec: (graphBinSec) => set({ graphBinSec }),
       toggleGraph: (g) => set((s) => ({ graphs: { ...s.graphs, [g]: !s.graphs[g] } })),
       setOverview: (patch) => set((s) => ({ overview: { ...s.overview, ...patch } })),

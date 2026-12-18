@@ -31,12 +31,11 @@ import {
   upsertFuseType,
   upsertSupply,
 } from '../../store/actions';
-import { getShow, useDerived, useShow } from '../../store/showStore';
+import { useDerived, useShow } from '../../store/showStore';
 import { useUi } from '../../store/uiStore';
 import { formatMoney, formatTime } from '../../lib/format';
 import { AssortmentDialog, newAssortment } from './AssortmentDialog';
 import { ItemDialog, newCatalogItem } from './ItemDialog';
-import { exportInventoryCsv, exportInventoryXlsx } from './inventoryExport';
 
 function UseBadge({ used, owned }: { used: number; owned: number }) {
   return (
@@ -192,7 +191,7 @@ export function InventoryTab() {
   const assortments = useShow((s) => s.assortments);
   const ctx = { catalog, assortments };
   const { totals } = useDerived();
-  const setPrintView = useUi((u) => u.setPrintView);
+  const openExports = useUi((u) => u.openExports);
   const [editing, setEditing] = useState<CatalogItem | null>(null);
   const [editingAssortment, setEditingAssortment] = useState<Assortment | null>(null);
   const used = (id: string) => totals.inventory.find((u) => u.catalogId === id)?.used ?? 0;
@@ -210,14 +209,8 @@ export function InventoryTab() {
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-lg font-semibold">Inventory</h1>
         <div className="mr-auto flex gap-1">
-          <Button size="sm" variant="ghost" onClick={() => void exportInventoryXlsx(getShow(), used)} title="Every section on its own sheet">
-            ⬇ Export .xlsx
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => exportInventoryCsv(getShow(), used)}>
-            ⬇ .csv
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => setPrintView('inventory')} title="Every section, laid out for paper">
-            🖨 Inventory PDF
+          <Button size="sm" variant="ghost" onClick={() => openExports('inventory')} title="Inventory as .xlsx, .csv or PDF">
+            🖨 Print &amp; export…
           </Button>
         </div>
         <Button variant="primary" onClick={() => setEditingAssortment(newAssortment())}>

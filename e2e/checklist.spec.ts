@@ -53,7 +53,7 @@ test('pre-show checklist: sections, tasks, dragging, and the setup worksheet', a
   // It survives a reload and prints on the worksheet, without the empty sections.
   await page.reload();
   expect(await names()).toEqual(['Week before', 'Day before', 'Day of', '2 hours before', 'Final checks']);
-  await page.getByRole('button', { name: /^Reports/ }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
   await page.getByRole('button', { name: 'Setup worksheet', exact: true }).click();
   const printed = page.getByTestId('worksheet-checklist-section');
   await expect(printed.getByRole('heading')).toHaveText(['Day before', 'Day of', 'Final checks']);
@@ -105,7 +105,8 @@ test('checklist tags, and a worksheet page per section', async ({ page }) => {
   await page.screenshot({ path: test.info().outputPath('tab.png') });
 
   // In print, tags show and every section starts a page.
-  await page.getByRole('button', { name: '🖨 Worksheet PDF' }).click();
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  await page.getByTestId('doc-worksheet').getByRole('button', { name: '🖨 PDF' }).click();
   await page.emulateMedia({ media: 'print' });
   const printed = page.getByTestId('worksheet-checklist-section');
   await expect(printed).toHaveCount(3);

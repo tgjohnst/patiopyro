@@ -15,7 +15,7 @@ test('show night: mark a misfire and a dud, print the sweep list, then practise 
   await page.goto('/');
   await page.getByRole('button', { name: 'File ▾' }).click();
   await page.getByRole('button', { name: 'Load demo show' }).click();
-  await page.getByRole('button', { name: /^Reports/ }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
   await page.getByRole('button', { name: '▶ Show mode' }).click();
 
   await expect(page.getByTestId('wake-lock')).toBeVisible();
@@ -83,10 +83,11 @@ test('show night: mark a misfire and a dud, print the sweep list, then practise 
   await expect(results).toContainText('2 of 3');
   await expect(results.getByText('Missed').locator('..')).toContainText('1');
 
-  // Leaving the dry run keeps the show-night marks; Reports can clear them.
+  // Leaving the dry run keeps the show-night marks; Print & export can clear them.
   await page.getByRole('button', { name: '✓ Dry run' }).click();
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Clear show-night marks (2)' }).click();
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  await page.getByTestId('doc-sweep').getByRole('button', { name: 'Clear show-night marks (2)' }).click();
   await expect(page.getByRole('button', { name: /Clear show-night marks/ })).toHaveCount(0);
 
   expect(errors).toEqual([]);

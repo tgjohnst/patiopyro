@@ -1,11 +1,15 @@
 import clsx from 'clsx';
 import { useEffect, useState } from 'react';
-import { Badge, Button } from './components/ui';
+import { Button } from './components/ui';
+import { ProblemsButton } from './features/checks/ProblemsButton';
 import { ChecklistTab } from './features/checklist/ChecklistTab';
+import { ExportsDialog } from './features/exports/ExportsDialog';
 import { InventoryPanel } from './features/inventory/InventoryPanel';
 import { InventoryTab } from './features/inventory/InventoryTab';
 import { FiringTab } from './features/firing/FiringTab';
+import { LabelsDialog } from './features/labels/LabelsDialog';
 import { PositionsTab } from './features/positions/PositionsTab';
+import { OverviewDialog } from './features/reports/OverviewDialog';
 import { PrintView } from './features/reports/PrintViews';
 import { ReportsTab } from './features/reports/ReportsTab';
 import { ShowMode } from './features/reports/ShowMode';
@@ -16,17 +20,24 @@ import { openShowFile, saveShowFile } from './lib/file';
 import { createDemoShow } from './model/demo';
 import { createEmptyShow } from './model/defaults';
 import { updateMeta } from './store/actions';
-import { getShow, redo, replaceShow, undo, useDerived, useShow, useTemporal } from './store/showStore';
+import { getShow, redo, replaceShow, undo, useShow, useTemporal } from './store/showStore';
 import { useUi, type Tab } from './store/uiStore';
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'inventory', label: 'Inventory' },
-  { id: 'site', label: 'Site Map' },
-  { id: 'positions', label: 'Positions' },
-  { id: 'firing', label: 'Firing System' },
-  { id: 'timeline', label: 'Timeline' },
-  { id: 'checklist', label: 'Checklist' },
-  { id: 'reports', label: 'Reports' },
+/** Tabs grouped by the phase of the show they belong to, in the order the work happens. */
+const PHASES: { label: string; tabs: { id: Tab; label: string }[]; showMode?: boolean }[] = [
+  {
+    label: 'Plan',
+    tabs: [
+      { id: 'inventory', label: 'Inventory' },
+      { id: 'site', label: 'Site Map' },
+      // Modules come before positions: igniters are placed on module cues.
+      { id: 'firing', label: 'Firing System' },
+      { id: 'positions', label: 'Positions' },
+    ],
+  },
+  { label: 'Design', tabs: [{ id: 'timeline', label: 'Timeline' }] },
+  { label: 'Show day', tabs: [{ id: 'checklist', label: 'Checklist' }], showMode: true },
+  { label: 'Review', tabs: [{ id: 'reports', label: 'Summary' }] },
 ];
 
 function isTyping(e: KeyboardEvent) {
@@ -35,11 +46,10 @@ function isTyping(e: KeyboardEvent) {
 }
 
 export default function App() {
-  const { tab, setTab, inventoryOpen, toggleInventory, showMode } = useUi();
+  const { tab, setTab, inventoryOpen, toggleInventory, showMode, setShowMode, dialog, openDialog, openExports } = useUi();
   const name = useShow((s) => s.meta.name);
   const canUndo = useTemporal((t) => t.pastStates.length > 0);
   const canRedo = useTemporal((t) => t.futureStates.length > 0);
-  const { issues } = useDerived();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [fileMenu, setFileMenu] = useState(false);
 
@@ -85,14 +95,12 @@ export default function App() {
     { label: 'Load demo show', run: () => confirmReplace() && replaceShow(createDemoShow()) },
   ];
 
-  const errors = issues.filter((i) => i.level === 'error').length;
-  const warnings = issues.filter((i) => i.level === 'warning').length;
   const sidePanel = inventoryOpen && (tab === 'site' || tab === 'positions');
 
   return (
     <>
       <div className="app-root flex h-full flex-col">
-        <header className="flex flex-wrap items-center gap-3 border-b border-slate-800 bg-slate-950 px-4 py-2">
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-slate-800 bg-slate-950 px-4 py-2">
           <div className="flex items-center gap-2">
             <span className="text-xl" aria-hidden>
               🎆
@@ -147,25 +155,41 @@ export default function App() {
           <Button variant="ghost" onClick={() => setSettingsOpen(true)}>
             ⚙ Settings
           </Button>
-          <nav className="ml-auto flex flex-wrap gap-1">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
-                className={clsx(
-                  'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-                  tab === t.id
-                    ? 'bg-amber-500/15 text-amber-300'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100',
+          <div className="ml-auto flex items-center gap-1">
+            <ProblemsButton />
+            <Button onClick={() => openExports()} title="Every printout and export: inventory, cost, worksheet, labels, show plan…">
+              🖨 Print &amp; export
+            </Button>
+          </div>
+          <nav aria-label="Sections" className="flex w-full flex-wrap items-center gap-x-4 gap-y-1">
+            {PHASES.map((phase) => (
+              <div key={phase.label} role="group" aria-label={phase.label} className="flex items-center gap-1">
+                <span className="mr-1 text-[10px] font-semibold tracking-widest text-slate-500 uppercase">{phase.label}</span>
+                {phase.tabs.map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => setTab(t.id)}
+                    aria-current={tab === t.id ? 'page' : undefined}
+                    className={clsx(
+                      'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                      tab === t.id
+                        ? 'bg-amber-500/15 text-amber-300'
+                        : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100',
+                    )}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+                {phase.showMode && (
+                  <button
+                    onClick={() => setShowMode(true)}
+                    title="Full-screen countdown to run the show, with a dry run to practise"
+                    className="rounded-md px-3 py-1.5 text-sm font-medium text-amber-400 transition-colors hover:bg-amber-500/15"
+                  >
+                    ▶ Show mode
+                  </button>
                 )}
-              >
-                {t.label}
-                {t.id === 'reports' && (errors > 0 || warnings > 0) && (
-                  <Badge tone={errors ? 'rose' : 'amber'} className="ml-1.5">
-                    {errors + warnings}
-                  </Badge>
-                )}
-              </button>
+              </div>
             ))}
           </nav>
         </header>
@@ -199,6 +223,9 @@ export default function App() {
           </main>
         </div>
         {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
+        {dialog?.kind === 'exports' && <ExportsDialog focus={dialog.focus} />}
+        {dialog?.kind === 'overview' && <OverviewDialog onClose={() => openDialog(null)} />}
+        {dialog?.kind === 'labels' && <LabelsDialog onClose={() => openDialog(null)} />}
         {showMode && <ShowMode />}
       </div>
       <PrintView />

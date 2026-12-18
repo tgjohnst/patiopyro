@@ -209,7 +209,7 @@ test('07 reports', async ({ page }) => {
   await page
     .getByTestId('inv-Blue Comets')
     .dragTo(page.getByTestId('position-canvas'), { targetPosition: { x: 300, y: 520 } });
-  await page.getByRole('button', { name: /^Reports/ }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
   await expect(page.getByTestId('issues')).toBeVisible();
   await shot(page, '07-reports', [
     {
@@ -219,13 +219,13 @@ test('07 reports', async ({ page }) => {
     },
     { n: 2, at: page.getByTestId('issues'), side: 'tl' },
     { n: 3, at: page.getByTestId('fuse-totals'), side: 'tl' },
-    { n: 4, at: page.getByRole('button', { name: /Cost spreadsheet/ }), side: 'tr' },
+    { n: 4, at: page.getByRole('button', { name: '🖨 Print & export', exact: true }), side: 'tr' },
   ]);
 });
 
 test('08 setup worksheet', async ({ page }) => {
   await loadDemo(page);
-  await page.getByRole('button', { name: /^Reports/ }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
   await page.getByRole('button', { name: 'Setup worksheet' }).click();
   await page.setViewportSize({ width: 1600, height: 1500 });
   const layout = page.getByTestId('position-layout').first();
@@ -246,7 +246,7 @@ test('08 setup worksheet', async ({ page }) => {
 
 test('09 show overview', async ({ page }) => {
   await loadDemo(page);
-  await page.getByRole('button', { name: /^Reports/ }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
   await page.getByRole('button', { name: 'Show overview', exact: true }).click();
   await expect(page.getByTestId('overview-runtime')).toBeVisible();
   await page.setViewportSize({ width: 1600, height: 1400 });
@@ -265,7 +265,7 @@ test('09 show overview', async ({ page }) => {
 
 test('10 show mode', async ({ page }) => {
   await loadDemo(page);
-  await page.getByRole('button', { name: /^Reports/ }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
   await page.getByRole('button', { name: '▶ Show mode' }).click();
   for (let i = 0; i < 4; i++) await page.keyboard.press('n');
   await page.keyboard.press('ArrowRight');
@@ -280,7 +280,7 @@ test('10 show mode', async ({ page }) => {
 
 test('11 dry run', async ({ page }) => {
   await loadDemo(page);
-  await page.getByRole('button', { name: /^Reports/ }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
   await page.getByRole('button', { name: '▶ Show mode' }).click();
   await page.getByRole('button', { name: 'Dry run' }).click();
   await expect(page.getByTestId('dry-run-bar')).toBeVisible();
