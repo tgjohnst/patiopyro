@@ -158,12 +158,13 @@ test('build a show from scratch, undo, autosave and print', async ({ page }) => 
   await expect(board).toContainText('1 item');
 
   // Reports reflect it
-  await page.getByRole('button', { name: /^Reports/ }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
   await expect(page.getByTestId('cost-table')).toContainText('Test Cake');
   await expect(page.getByText('1 wired + 1 spare').first()).toBeVisible();
 
   // Print buttons render the print view and call window.print
-  await page.getByRole('button', { name: '🖨 Worksheet PDF' }).click();
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  await page.getByTestId('doc-worksheet').getByRole('button', { name: '🖨 PDF' }).click();
   await page.waitForFunction(() => (window as unknown as { __printed: number }).__printed === 1);
   await expect(page.locator('.print-root')).toContainText('Setup worksheet');
   const sheet = page.locator('.print-root');

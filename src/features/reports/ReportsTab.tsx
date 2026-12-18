@@ -1,16 +1,11 @@
 import clsx from 'clsx';
 import { useState, type ReactNode } from 'react';
 import { Badge, Button, Panel } from '../../components/ui';
-import { hasSweepMarks } from '../../engine/sweep';
-import { saveShowFile } from '../../lib/file';
 import { formatLengthIn, formatMoney, formatTime } from '../../lib/format';
-import { clearSweepMarks } from '../../store/actions';
 import { useDerived, useShow } from '../../store/showStore';
 import { useUi } from '../../store/uiStore';
-import { LabelsDialog } from '../labels/LabelsDialog';
-import { exportCostCsv, exportCostXlsx } from './exports';
+import { AREA_LABEL, useGoToIssue } from '../checks/goTo';
 import { Overview } from './Overview';
-import { OverviewDialog } from './OverviewDialog';
 import { ShowPlan, Worksheet } from './PrintViews';
 
 function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
@@ -26,13 +21,18 @@ function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: Re
 export function ReportsTab() {
   const show = useShow((s) => s);
   const d = useDerived();
-  const { setPrintView, setShowMode, overview } = useUi();
+  const { overview, openDialog, openExports } = useUi();
+  const goTo = useGoToIssue();
   const [view, setView] = useState<'summary' | 'worksheet' | 'plan' | 'overview'>('summary');
-  const [overviewOpen, setOverviewOpen] = useState(false);
-  const [labelsOpen, setLabelsOpen] = useState(false);
   const { totals, cost, issues, timing } = d;
   const u = show.settings.units;
   const fuseTotalIn = totals.fuse.reduce((n, f) => n + f.totalIn, 0);
+  const previewBar = (text: string, button: ReactNode) => (
+    <div className="flex items-center gap-3 text-sm text-slate-400">
+      <span>{text}</span>
+      <span className="ml-auto">{button}</span>
+    </div>
+  );
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-4 p-4">
@@ -58,64 +58,33 @@ export function ReportsTab() {
             </button>
           ))}
         </div>
-        <Button onClick={() => setPrintView('worksheet')}>🖨 Worksheet PDF</Button>
-        <Button onClick={() => setPrintView('plan')}>🖨 Show plan PDF</Button>
-        <Button
-          onClick={() => setPrintView('sweep')}
-          title="After the show: everything still live (duds, misfires and what they didn't light), by position, rack and tube"
-        >
-          🖨 Sweep list PDF
-        </Button>
-        {hasSweepMarks(show) && (
-          <Button
-            variant="ghost"
-            onClick={() => window.confirm('Clear the duds and misfires marked in Show mode?') && clearSweepMarks()}
-          >
-            Clear show-night marks ({show.sweep.misfires.length + show.sweep.duds.length})
-          </Button>
-        )}
-        <Button onClick={() => setOverviewOpen(true)} title="A summary to share: run time, scenes, what's in the show">
-          🖨 Show overview PDF
-        </Button>
-        <Button onClick={() => setLabelsOpen(true)} title="Module labels and e-match wire flags, on Avery sheets or plain paper">
-          🏷 Labels…
-        </Button>
-        <Button onClick={() => void exportCostXlsx(show, d)}>⬇ Cost spreadsheet (.xlsx)</Button>
-        <Button onClick={() => exportCostCsv(show, d)}>⬇ Cost .csv</Button>
-        <Button onClick={() => setPrintView('cost')} title="The cost spreadsheet's tables, laid out for paper">
-          🖨 Cost PDF
-        </Button>
-        <Button variant="ghost" onClick={() => saveShowFile(show)}>
-          ⬇ Show file
-        </Button>
-        <Button variant="primary" onClick={() => setShowMode(true)}>
-          ▶ Show mode
-        </Button>
       </div>
 
       {view === 'worksheet' && (
-        <div className="overflow-hidden rounded-xl bg-white text-black shadow-xl">
-          <Worksheet />
+        <div className="flex flex-col gap-2">
+          {previewBar('Preview of the setup worksheet.', <Button onClick={() => openExports('worksheet')}>🖨 Print & export…</Button>)}
+          <div className="overflow-hidden rounded-xl bg-white text-black shadow-xl">
+            <Worksheet />
+          </div>
         </div>
       )}
-      {overviewOpen && <OverviewDialog onClose={() => setOverviewOpen(false)} />}
-      {labelsOpen && <LabelsDialog onClose={() => setLabelsOpen(false)} />}
       {view === 'overview' && (
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-3 text-sm text-slate-400">
-            <span>Preview. Dashed lines mark where a new page starts.</span>
-            <Button className="ml-auto" onClick={() => setOverviewOpen(true)}>
-              Choose sections and print…
-            </Button>
-          </div>
+          {previewBar(
+            'Preview. Dashed lines mark where a new page starts.',
+            <Button onClick={() => openDialog({ kind: 'overview' })}>Choose sections and print…</Button>,
+          )}
           <div className="overflow-hidden rounded-xl bg-white text-black shadow-xl">
             <Overview options={overview} />
           </div>
         </div>
       )}
       {view === 'plan' && (
-        <div className="overflow-hidden rounded-xl bg-white text-black shadow-xl">
-          <ShowPlan />
+        <div className="flex flex-col gap-2">
+          {previewBar('Preview of the show plan.', <Button onClick={() => openExports('plan')}>🖨 Print & export…</Button>)}
+          <div className="overflow-hidden rounded-xl bg-white text-black shadow-xl">
+            <ShowPlan />
+          </div>
         </div>
       )}
 
@@ -144,7 +113,12 @@ export function ReportsTab() {
                     <Badge tone={i.level === 'error' ? 'rose' : i.level === 'warning' ? 'amber' : 'sky'} className="mt-0.5 w-16 justify-center">
                       {i.level}
                     </Badge>
-                    <span className="text-slate-300">{i.message}</span>
+                    <span className="flex-1 text-slate-300">{i.message}</span>
+                    {i.level !== 'info' && (
+                      <button className="shrink-0 text-xs text-slate-500 hover:text-amber-300" onClick={() => goTo(i)}>
+                        {AREA_LABEL[i.area]} →
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>

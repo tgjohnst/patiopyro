@@ -113,7 +113,7 @@ test('scenes: move, resize, rename, remove and create', async ({ page }) => {
 test('scenes appear in show mode and the show plan', async ({ page }) => {
   await openTimeline(page);
 
-  await page.getByRole('button', { name: /^Reports/ }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
   await page.getByRole('button', { name: /Show mode/i }).click();
   await expect(page.getByTestId('current-scene')).toContainText('—');
   await expect(page.getByTestId('next-scene')).toHaveText('Starts scene: Opening');

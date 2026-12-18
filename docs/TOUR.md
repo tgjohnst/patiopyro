@@ -7,7 +7,7 @@ The screenshots are generated, not drawn by hand. To refresh them after a UI cha
 - **Plan:** [Inventory](#inventory) · [Site map](#site-map)
 - **Build:** [Position canvas](#position-canvas) · [Rack editor](#rack-editor)
 - **Program:** [Firing system](#firing-system) · [Timeline](#timeline)
-- **Show day:** [Reports](#reports) · [Setup worksheet](#setup-worksheet) · [Show overview](#show-overview) · [Show mode](#show-mode) · [Dry run](#dry-run)
+- **Show day:** [Summary](#summary) · [Setup worksheet](#setup-worksheet) · [Show overview](#show-overview) · [Show mode](#show-mode) · [Dry run](#dry-run)
 
 ## Plan
 
@@ -70,14 +70,16 @@ The screenshots are generated, not drawn by hand. To refresh them after a UI cha
 
 ## Show day
 
-### Reports
+### Summary
 
-![Reports summary with totals and checks](screenshots/07-reports.png)
+The **Summary** tab, under Review, has the totals and checks. The header always shows how many problems the checks found; each one opens the tab where it's fixed.
+
+![Summary with totals and checks](screenshots/07-reports.png)
 
 1. **At a glance:** show length, cues, e-matches, fuse, modules and cost.
 2. **Checks:** over-used inventory, unconnected items, too many igniters per cue, cues out of range and positions too close to the audience.
 3. **Fuse and igniters:** what to buy, with tie-in allowance, waste and rolls.
-4. **Exports:** printable worksheet, show plan, sweep list, overview, and module and e-match labels, plus the cost as a spreadsheet or PDF.
+4. **Print & export** (header): the worksheet, show plan, sweep list, overview, and module and e-match labels, plus the inventory and cost as spreadsheets or PDFs, all in one list.
 
 ### Setup worksheet
 

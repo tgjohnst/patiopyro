@@ -19,7 +19,8 @@ test('inventory and cost PDFs print the same tables as the spreadsheets', async 
   await page.getByRole('button', { name: 'File ▾' }).click();
   await page.getByRole('button', { name: 'Load demo show' }).click();
 
-  await page.getByRole('button', { name: '🖨 Inventory PDF' }).click();
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  await page.getByTestId('doc-inventory').getByRole('button', { name: '🖨 PDF' }).click();
   await printed(1);
   await page.emulateMedia({ media: 'print' });
   const inventory = page.getByTestId('print-inventory');
@@ -42,8 +43,9 @@ test('inventory and cost PDFs print the same tables as the spreadsheets', async 
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   await expect(inventory).toHaveCount(0);
 
-  await page.getByRole('button', { name: /^Reports/ }).click();
-  await page.getByRole('button', { name: '🖨 Cost PDF' }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  await page.getByTestId('doc-cost').getByRole('button', { name: '🖨 PDF' }).click();
   await printed(2);
   await page.emulateMedia({ media: 'print' });
   const cost = page.getByTestId('print-cost');

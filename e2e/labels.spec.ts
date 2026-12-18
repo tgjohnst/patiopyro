@@ -20,10 +20,11 @@ test('prints module labels and e-match flags on Avery sheets or plain paper', as
   await page.goto('/');
   await page.getByRole('button', { name: 'File ▾' }).click();
   await page.getByRole('button', { name: 'Load demo show' }).click();
-  await page.getByRole('button', { name: /^Reports/ }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
 
   // Module labels on Avery 5160: the demo's 4-cue modules get a cue per terminal.
-  await page.getByRole('button', { name: '🏷 Labels…' }).click();
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  await page.getByTestId('doc-labels').getByRole('button', { name: 'Choose labels…' }).click();
   const dialog = page.getByTestId('labels-dialog');
   await dialog.getByLabel('Module labels').check();
   await dialog.getByLabel('Avery 5160').check();
@@ -53,7 +54,8 @@ test('prints module labels and e-match flags on Avery sheets or plain paper', as
   await expect(sheets).toHaveCount(0);
 
   // E-match flags on Avery 5167: both halves say the same, with the first firework and the rest counted.
-  await page.getByRole('button', { name: '🏷 Labels…' }).click();
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  await page.getByTestId('doc-labels').getByRole('button', { name: 'Choose labels…' }).click();
   await dialog.getByLabel('E-match labels').check();
   await dialog.getByLabel('Avery 5167').check();
   await page.screenshot({ path: test.info().outputPath('dialog-ematch.png') });
@@ -68,7 +70,8 @@ test('prints module labels and e-match flags on Avery sheets or plain paper', as
   await afterPrint();
 
   // Plain paper with cut lines.
-  await page.getByRole('button', { name: '🏷 Labels…' }).click();
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  await page.getByTestId('doc-labels').getByRole('button', { name: 'Choose labels…' }).click();
   await dialog.getByLabel('Plain paper').check();
   await expect(dialog.getByLabel('Skip labels')).toHaveCount(0);
   await page.getByRole('button', { name: '🖨 Print / save PDF' }).click();

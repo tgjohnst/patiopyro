@@ -27,7 +27,7 @@ Each screen from the demo show, in the order you'd plan a show. Click one for th
 <table>
   <tr><td width="33%" align="center"><a href="docs/TOUR.md#inventory"><img src="docs/screenshots/01-inventory.png" alt="Inventory"><br>Inventory</a></td><td width="33%" align="center"><a href="docs/TOUR.md#site-map"><img src="docs/screenshots/02-site-map.png" alt="Site map"><br>Site map</a></td><td width="33%" align="center"><a href="docs/TOUR.md#position-canvas"><img src="docs/screenshots/03-positions.png" alt="Position canvas"><br>Position canvas</a></td></tr>
   <tr><td width="33%" align="center"><a href="docs/TOUR.md#rack-editor"><img src="docs/screenshots/04-rack-editor.png" alt="Rack editor"><br>Rack editor</a></td><td width="33%" align="center"><a href="docs/TOUR.md#firing-system"><img src="docs/screenshots/05-firing-system.png" alt="Firing system"><br>Firing system</a></td><td width="33%" align="center"><a href="docs/TOUR.md#timeline"><img src="docs/screenshots/06-timeline.png" alt="Timeline"><br>Timeline</a></td></tr>
-  <tr><td width="33%" align="center"><a href="docs/TOUR.md#reports"><img src="docs/screenshots/07-reports.png" alt="Reports"><br>Reports</a></td><td width="33%" align="center"><a href="docs/TOUR.md#setup-worksheet"><img src="docs/screenshots/08-setup-worksheet.png" alt="Setup worksheet"><br>Setup worksheet</a></td><td width="33%" align="center"><a href="docs/TOUR.md#show-overview"><img src="docs/screenshots/09-show-overview.png" alt="Show overview"><br>Show overview</a></td></tr>
+  <tr><td width="33%" align="center"><a href="docs/TOUR.md#summary"><img src="docs/screenshots/07-reports.png" alt="Summary"><br>Summary</a></td><td width="33%" align="center"><a href="docs/TOUR.md#setup-worksheet"><img src="docs/screenshots/08-setup-worksheet.png" alt="Setup worksheet"><br>Setup worksheet</a></td><td width="33%" align="center"><a href="docs/TOUR.md#show-overview"><img src="docs/screenshots/09-show-overview.png" alt="Show overview"><br>Show overview</a></td></tr>
   <tr><td width="33%" align="center"><a href="docs/TOUR.md#show-mode"><img src="docs/screenshots/10-show-mode.png" alt="Show mode"><br>Show mode</a></td><td width="33%" align="center"><a href="docs/TOUR.md#dry-run"><img src="docs/screenshots/11-dry-run.png" alt="Dry run"><br>Dry run</a></td></tr>
 </table>
 
@@ -70,11 +70,13 @@ Each screen from the demo show, in the order you'd plan a show. Click one for th
   - Scenes: colored, named sections of the timeline. Draw one on the Scenes strip or wrap selected cues. Any cue in a scene's time range belongs to it. Dragging a scene moves its cues with it and stops at the neighbouring scene; dragging an edge resizes it. Removing a scene leaves its cues in place. Scenes also appear in Show mode, the show plan and the `.xlsx` cue sheet.
   - Play/scrub playhead.
 - **Pre-show checklist:** higher-level tasks on the Checklist tab, grouped in sections you name (day before, day of, 2 hours before…). Drag tasks and sections to reorder them. Make colored tags (who does it, what it needs) and put them on tasks. Starts with a default set of final checks and prints at the end of the setup worksheet, one page per section.
-- **Reports:**
+- **Layout:** tabs are grouped by phase, in the order the work happens: Plan (Inventory, Site Map, Firing System, Positions), Design (Timeline), Show day (Checklist and Show mode) and Review (Summary).
+- **Problems in the header:** the count of errors and warnings from the checks is always in view. Open it for the list; each problem jumps to the tab where it's fixed (and the position, where it has one).
+- **Summary:**
   - Totals for fuse by type (with tie-in allowance, waste and rolls), igniters with spares, cues used vs. available, and module usage.
-  - Checks: over-allocated inventory, unconnected items, too many igniters per cue, cues out of range, and positions too close to the audience.
+  - Checks: over-allocated inventory, unconnected items, too many igniters per cue, cues out of range, and positions too close to the audience, each linking to where it's fixed.
   - Show cost, plus inventory value.
-- **Exports:**
+- **Print & export:** every printout and export in one list, from the header, grouped by when you need it: planning (inventory, cost, show overview), setup (worksheet, labels, show plan) and after the show (sweep list, and clearing the show-night marks). The Inventory and Checklist tabs open it at their own document.
   - **Setup worksheet** (print / save as PDF): shopping list with fuse, igniters and the supplies from the inventory (with how many to buy), module map, and for each position a layout diagram drawn from the position canvas (boards to scale, items, igniters and fuse), a board list with what sits on each, placement checklists, sub cake breakdowns, a loading and fuse diagram for each rack (fuse type, fire direction and where fuse joins the rack) step-by-step fuse chains, and the pre-show checklist.
   - **Cost spreadsheet** (`.xlsx` with cost, inventory, fuse and cue sheets, `.csv`, or a print-friendly PDF with the same tables as the `.xlsx`), including each firework's duration (burst time for shells and rockets), cost per shot and per second, and supplies.
   - **Show plan** (print / save as PDF): a large-type cue sheet with times, gaps and district switches.
@@ -84,7 +86,7 @@ Each screen from the demo show, in the order you'd plan a show. Click one for th
     - Keeps the screen awake while it is open, where the browser allows it, and says when it can't.
     - Callouts, off, as beeps or spoken: a warning 10 s before each cue ("Cue 7 in 10"), a 3-2-1 count, a beep on the cue, and a district-switch alert as soon as the cue before a switch fires.
     - Mark what didn't go off: a cue that didn't fire (M, or the button by the last cue or in the cue list), or a dud in what's going off now.
-    - **Sweep list** (print / save as PDF): everything still live after the show, by position, rack and tube. Duds, misfired cues, cakes fused after a dud cake that never lit, and items never connected to a timed cue. Also in Reports, where the marks can be cleared.
+    - **Sweep list** (print / save as PDF): everything still live after the show, by position, rack and tube. Duds, misfired cues, cakes fused after a dud cake that never lit, and items never connected to a timed cue. Also in Print & export, where the marks can be cleared.
     - **Dry run:** practise the show. Tap Fire (F) when you would press a remote button and Switched (S) when you change district; each cue shows how early or late you were, with the time you had for each district switch and how much of it you had to spare.
 
 Burn rates and firing-system specs are typical starting values. Time your own fuse and check your hardware's cue counts and igniter limits. PatioPyro is a planning aid: follow product labels, local laws and safe distances.
@@ -199,7 +201,8 @@ src/
   engine/     Pure functions: timing, totals, cost, validation, cue list, worksheet chains, position layout
   store/      Zustand store (autosave + undo/redo) and all show mutations
   features/   inventory, site map, positions (React Flow + rack editor), firing system,
-              timeline, reports (print views, exports, show mode), settings
+              timeline, checklist, reports (Summary tab, print views, show mode),
+              exports (Print & export list), labels, checks (header problems), settings
   components/ Small UI kit
 e2e/          Playwright tests (readme-shots.spec.ts makes the README screenshots)
 docs/         Tour and its screenshots

@@ -22,9 +22,11 @@ test('demo show: layout, fuse, timeline, reports and exports', async ({ page }) 
   await expect(owlRow.getByTestId('cake-tags')).toHaveText('Big breaks');
   await expect(owlRow.getByTestId('cake-effects')).toHaveText('Crackle');
   await expect(owlRow.getByTestId('cake-colors')).toHaveText('Golden');
-  const [invXlsx] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '⬇ Export .xlsx' }).click()]);
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  const [invXlsx] = await Promise.all([page.waitForEvent('download'), page.getByTestId('doc-inventory').getByRole('button', { name: '⬇ .xlsx' }).click()]);
   expect(invXlsx.suggestedFilename()).toBe('Backyard-Fourth-demo-inventory.xlsx');
-  const [invCsv] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '⬇ .csv' }).click()]);
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  const [invCsv] = await Promise.all([page.waitForEvent('download'), page.getByTestId('doc-inventory').getByRole('button', { name: '⬇ .csv' }).click()]);
   const invText = (await readFile((await invCsv.path())!)).toString();
   expect(invText).toContain('\n\nAssortments\n');
   expect(invText).toMatch(/^Night Owl,Demo Fireworks Co\.,1\.4G,500g,Big breaks,Crackle,Golden,/m);
@@ -94,18 +96,20 @@ test('demo show: layout, fuse, timeline, reports and exports', async ({ page }) 
   await expect(page.getByLabel('Time (s)')).toHaveValue('80');
   await shot(page, '7-timeline');
 
-  await page.getByRole('button', { name: /^Reports/ }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Summary' }).click();
   await expect(page.getByTestId('cost-table')).toBeVisible();
   await expect(page.getByTestId('cost-table')).toContainText('Roman candles');
   await expect(page.getByTestId('cost-table')).toContainText('Rockets');
   await shot(page, '8-reports');
 
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
   const [xlsx] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: /Cost spreadsheet/ }).click(),
+    page.getByTestId('doc-cost').getByRole('button', { name: '⬇ .xlsx' }).click(),
   ]);
   expect(xlsx.suggestedFilename()).toMatch(/\.xlsx$/);
-  const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Cost \.csv/ }).click()]);
+  await page.getByRole('button', { name: '🖨 Print & export', exact: true }).click();
+  const [csv] = await Promise.all([page.waitForEvent('download'), page.getByTestId('doc-cost').getByRole('button', { name: '⬇ .csv' }).click()]);
   expect(csv.suggestedFilename()).toMatch(/\.csv$/);
   const csvText = (await readFile((await csv.path())!)).toString();
   expect(csvText.split('\n')[0]).toBe('Category,Item,Detail,Qty,Unit,Duration (s),Unit cost,Cost / shot,Cost / sec,Total');
